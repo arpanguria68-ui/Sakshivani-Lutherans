@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
 import '../../../data/bible/bible_books.dart';
 import '../../../data/models/bible_verse.dart';
+import '../../../data/search/voice_intent_parser.dart';
 import '../../reader/controller/reader_settings_controller.dart';
 import '../../reader/domain/reader_settings.dart';
 import '../../reader/presentation/reader_settings_sheet.dart';
@@ -14,6 +16,9 @@ import '../../reader/presentation/tts_feedback.dart';
 import '../../../services/tts_service.dart';
 import '../../../shared/widgets/glass_card.dart';
 import '../../../shared/widgets/section_heading.dart';
+import '../../../shared/widgets/voice_search_mic_button.dart';
+import '../../share/presentation/verse_share_sheet.dart';
+import '../../../shared/widgets/error_boundary.dart';
 
 class BibleTab extends ConsumerStatefulWidget {
   const BibleTab({super.key});
@@ -213,6 +218,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
       bibleSearchProvider(BibleSearchRequest(language: _language, query: _searchQuery)),
     );
     final ReaderSettings settings = ref.watch(readerSettingsControllerProvider);
+    final AppStrings s = ref.watch(appStringsProvider);
     final TextStyle verseStyle = _verseStyle(settings);
     final bool searching = _searchQuery.trim().isNotEmpty;
 
@@ -223,7 +229,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             sliver: SliverList(
               delegate: SliverChildListDelegate(<Widget>[
-          const SectionHeading(title: 'Bible Reader', subtitle: 'Offline Hindi + English with share support'),
+          SectionHeading(title: s.bibleReaderHeading, subtitle: s.bibleReaderSubtitle),
           const SizedBox(height: 12),
           Row(
             children: <Widget>[
@@ -252,9 +258,28 @@ class _BibleTabState extends ConsumerState<BibleTab> {
             decoration: InputDecoration(
               hintText: _language == 'hi' ? 'वचन खोजें...' : 'Search verses...',
               prefixIcon: const Icon(Icons.search),
-              suffixIcon: _searchQuery.isEmpty
-                  ? null
-                  : IconButton(
+              suffixIcon: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  VoiceSearchMicButton(
+                    language: _language,
+                    onTranscript: (String spoken) {
+                      final VoiceIntent intent = VoiceIntentParser.parse(
+                        spoken,
+                        preferredLanguage: _language,
+                      );
+                      if (intent.route != null && intent.route!.startsWith('/bible/read/')) {
+                        context.push(intent.route!);
+                        return;
+                      }
+                      _searchController.text = intent.cleanQuery;
+                      setState(() {
+                        _searchQuery = intent.cleanQuery;
+                      });
+                    },
+                  ),
+                  if (_searchQuery.isNotEmpty)
+                    IconButton(
                       onPressed: () {
                         _searchController.clear();
                         setState(() {
@@ -263,6 +288,8 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                       },
                       icon: const Icon(Icons.close),
                     ),
+                ],
+              ),
             ),
             onChanged: (String value) {
               setState(() {
@@ -277,7 +304,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                 padding: EdgeInsets.all(18),
                 child: Center(child: CircularProgressIndicator()),
               ),
-              error: (Object e, StackTrace _) => Text('Search failed: $e'),
+              error: (Object e, StackTrace _) => Text(friendlyErrorMessage(e, fallback: 'Search failed. Please try again.')),
               data: (List<BibleVerse> result) {
                 if (result.isEmpty) {
                   return const Padding(
@@ -354,7 +381,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
               error: (Object e, StackTrace _) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text('Could not load Bible: $e'),
+                  Text(friendlyErrorMessage(e, fallback: 'Could not load Bible. Please try again.')),
                   const SizedBox(height: 8),
                   FilledButton.icon(
                     onPressed: () {
@@ -438,7 +465,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Center(child: CircularProgressIndicator()),
               ),
-              error: (Object e, StackTrace _) => Text('Could not load chapter: $e'),
+              error: (Object e, StackTrace _) => Text(friendlyErrorMessage(e, fallback: 'Could not load chapter. Please try again.')),
               data: (List<BibleVerse> chapterVerses) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Wrap(
@@ -509,22 +536,45 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                 ActionChip(
                   label: const Text('Copy'),
                   onPressed: () async {
+                    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
                     await Clipboard.setData(
                       ClipboardData(text: '${verse.reference}\n${verse.text}'),
+                    );
+                    if (!mounted) return;
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Verse copied')),
                     );
                   },
                 ),
                 ActionChip(
                   label: const Text('Share'),
-                  onPressed: () => Share.share('${verse.reference}\n${verse.text}'),
+                  onPressed: () async {
+                    final bgSettings = ref.read(verseBackgroundControllerProvider);
+                    final BibleVerse? alt = await ref
+                        .read(bibleRepositoryProvider)
+                        .getCounterpartVerse(verse);
+                    if (!mounted) return;
+                    showVerseShareSheet(
+                      context,
+                      quote: verse.text,
+                      secondaryQuote: alt?.text,
+                      reference: verse.reference,
+                      backgroundAsset: bgSettings.resolve(DateTime.now()),
+                    );
+                  },
                 ),
                 ActionChip(
                   label: const Text('Favorite'),
                   onPressed: () async {
+                    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
                     await ref.read(favoritesRepositoryProvider).toggleFavorite(
                           itemType: 'verse',
                           itemRef: verse.id,
                         );
+                    if (!mounted) return;
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Verse favorite updated')),
+                    );
                   },
                 ),
               ],

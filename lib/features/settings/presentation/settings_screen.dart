@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+
+import 'widgets/supporter_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
 import '../../../features/auth/domain/auth_state.dart';
 import '../../bible/presentation/bible_tab.dart' show bibleHistoryProvider, bibleLastReadProvider;
@@ -16,6 +19,7 @@ import '../../../services/church_courtesy_service.dart';
 import '../../../services/tts_service.dart';
 import '../../../shared/widgets/app_backdrop.dart';
 import '../../../shared/widgets/glass_card.dart';
+import '../../../shared/widgets/error_boundary.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -33,6 +37,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String? _ttsEngine; // null = auto
   bool _adFree = false;
   bool _purchasePending = false;
+  bool _voiceDownloaded = false;
+  bool _voiceDownloading = false;
+  double _voiceProgress = 0;
 
   @override
   void initState() {
@@ -65,6 +72,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (mounted) setState(() => _ttsEngines = engines);
 
     await _refreshAdFree();
+    final bool voiceReady = await ref.read(tinyAsrSttServiceProvider).isDownloaded();
+    if (mounted) setState(() => _voiceDownloaded = voiceReady);
+  }
+
+  Future<void> _downloadVoice() async {
+    setState(() {
+      _voiceDownloading = true;
+      _voiceProgress = 0;
+    });
+    try {
+      await ref.read(tinyAsrSttServiceProvider).ensureDownloaded(
+        onProgress: (double v) {
+          if (mounted) setState(() => _voiceProgress = v);
+        },
+      );
+      if (mounted) setState(() => _voiceDownloaded = true);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(friendlyErrorMessage(e, fallback: 'Voice model download failed. Please try again.'))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _voiceDownloading = false);
+    }
+  }
+
+  Future<void> _deleteVoice() async {
+    await ref.read(tinyAsrSttServiceProvider).deleteModel();
+    if (mounted) {
+      setState(() => _voiceDownloaded = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Offline voice models removed.')),
+      );
+    }
   }
 
   Future<void> _refreshAdFree() async {
@@ -98,6 +140,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await storage.setReminderEnabled(_reminderEnabled);
     await storage.setReminderTime(_reminderTime.hour, _reminderTime.minute);
     if (_reminderEnabled) {
+      await notifications.requestPermissionIfNeeded();
       await notifications.scheduleDailyVerseReminderAt(
           hour: _reminderTime.hour, minute: _reminderTime.minute);
     } else {
@@ -271,6 +314,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final ThemeMode mode = ref.watch(themeModeProvider);
+    final AppLanguage appLang = ref.watch(appLanguageControllerProvider);
+    final AppStrings s = ref.watch(appStringsProvider);
     final AuthState auth = ref.watch(authControllerProvider);
     final themeController = ref.read(themeModeControllerProvider.notifier);
     final ChurchCourtesyService courtesy = ref.read(churchCourtesyServiceProvider);
@@ -278,7 +323,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final bgController = ref.read(verseBackgroundControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(s.settingsTitle)),
       body: AppBackdrop(
         child: SafeArea(
           child: ListView(
@@ -288,13 +333,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('Appearance', style: Theme.of(context).textTheme.titleLarge),
+                    Text(s.appLanguageTitle, style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text(s.appLanguageDesc, style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 10),
+                    SegmentedButton<AppLanguage>(
+                      segments: const <ButtonSegment<AppLanguage>>[
+                        ButtonSegment<AppLanguage>(value: AppLanguage.hi, label: Text('हिंदी')),
+                        ButtonSegment<AppLanguage>(value: AppLanguage.en, label: Text('English')),
+                      ],
+                      selected: <AppLanguage>{appLang},
+                      onSelectionChanged: (Set<AppLanguage> value) {
+                        ref.read(appLanguageControllerProvider.notifier).setLanguage(value.first);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(s.appearanceTitle, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 10),
                     SegmentedButton<ThemeMode>(
-                      segments: const <ButtonSegment<ThemeMode>>[
-                        ButtonSegment<ThemeMode>(value: ThemeMode.system, label: Text('System')),
-                        ButtonSegment<ThemeMode>(value: ThemeMode.light, label: Text('Light')),
-                        ButtonSegment<ThemeMode>(value: ThemeMode.dark, label: Text('Dark')),
+                      segments: <ButtonSegment<ThemeMode>>[
+                        ButtonSegment<ThemeMode>(value: ThemeMode.system, label: Text(s.themeSystem)),
+                        ButtonSegment<ThemeMode>(value: ThemeMode.light, label: Text(s.themeLight)),
+                        ButtonSegment<ThemeMode>(value: ThemeMode.dark, label: Text(s.themeDark)),
                       ],
                       selected: <ThemeMode>{mode},
                       onSelectionChanged: (Set<ThemeMode> value) {
@@ -513,12 +580,56 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 12),
+              GlassCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text('Offline Voice Search (TinyASR)', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Apache-2.0 · ~68 MB on-device Hindi & English speech recognition '
+                      'with auto language detection, Silero VAD, and word timestamps. '
+                      'Runs offline on ARM64 phones and x86_64 emulators.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 10),
+                    if (_voiceDownloading) ...<Widget>[
+                      LinearProgressIndicator(value: _voiceProgress > 0 ? _voiceProgress : null),
+                      const SizedBox(height: 6),
+                      Text('Downloading… ${(_voiceProgress * 100).round()}%'),
+                    ] else if (_voiceDownloaded)
+                      Row(
+                        children: <Widget>[
+                          const Icon(Icons.check_circle_outline, size: 18),
+                          const SizedBox(width: 8),
+                          const Expanded(child: Text('Downloaded & ready offline')),
+                          OutlinedButton.icon(
+                            onPressed: _deleteVoice,
+                            icon: const Icon(Icons.delete_outline, size: 18),
+                            label: const Text('Remove'),
+                          ),
+                        ],
+                      )
+                    else
+                      FilledButton.tonalIcon(
+                        onPressed: _downloadVoice,
+                        icon: const Icon(Icons.download_outlined),
+                        label: const Text('Download TinyASR (~68 MB)'),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
               _RemoveAdsCard(
                 adFree: _adFree,
                 pending: _purchasePending,
                 product: ref.watch(purchaseServiceProvider).removeAdsProduct,
                 onBuy: _buyRemoveAds,
                 onRestore: _restorePurchases,
+                onOpenDetails: () async {
+                  await showSupporterSheet(context);
+                  await _refreshAdFree();
+                },
               ),
               const SizedBox(height: 12),
               GlassCard(
@@ -635,6 +746,7 @@ class _RemoveAdsCard extends StatelessWidget {
     required this.product,
     required this.onBuy,
     required this.onRestore,
+    required this.onOpenDetails,
   });
 
   final bool adFree;
@@ -642,6 +754,7 @@ class _RemoveAdsCard extends StatelessWidget {
   final ProductDetails? product;
   final VoidCallback onBuy;
   final VoidCallback onRestore;
+  final VoidCallback onOpenDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -652,11 +765,11 @@ class _RemoveAdsCard extends StatelessWidget {
           Text('Remove Ads / Supporter', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           if (adFree)
-            const Text('Ads are off on this device. Thank you for supporting Sakshi Vani!')
+            const Text('Ads are off on this device and you can hide the share-card footer. Thank you for supporting Sakshi Vani!')
           else ...<Widget>[
             const Text(
-              'Turn off banner and quiz-completion ads, and support ongoing '
-              'development of Sakshi Vani.',
+              'Turn off banner and quiz-completion ads, unlock the option to '
+              'remove the share-card footer, and support Sakshi Vani.',
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -674,6 +787,10 @@ class _RemoveAdsCard extends StatelessWidget {
                   onPressed: pending ? null : onRestore,
                   icon: const Icon(Icons.restore),
                   label: const Text('Restore purchases'),
+                ),
+                TextButton(
+                  onPressed: onOpenDetails,
+                  child: const Text('Details & legal'),
                 ),
               ],
             ),

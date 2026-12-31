@@ -5,6 +5,9 @@ import '../../../core/providers.dart';
 import '../../../data/models/quiz_question.dart';
 import '../../../shared/widgets/app_backdrop.dart';
 import '../../../shared/widgets/glass_card.dart';
+import '../../../shared/widgets/loading_skeleton.dart';
+import '../../../shared/widgets/sakshi_openrive_elements.dart';
+import '../../../shared/widgets/error_boundary.dart';
 
 class QuizScreen extends ConsumerStatefulWidget {
   const QuizScreen({super.key});
@@ -65,8 +68,8 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
       body: AppBackdrop(
         child: SafeArea(
           child: quiz.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (Object e, StackTrace _) => Center(child: Text('Could not load quiz: $e')),
+            loading: () => const PlannerCardSkeleton(),
+            error: (Object e, StackTrace _) => Center(child: Text(friendlyErrorMessage(e, fallback: 'Could not load quiz. Please try again.'))),
             data: (List<QuizQuestion> questions) {
               if (questions.isEmpty) {
                 return const Center(child: Text('No quiz questions available.'));
@@ -80,6 +83,8 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
+                          const OpenRiveQuizCrown(size: 86),
+                          const SizedBox(height: 6),
                           Text('Quiz Complete', style: Theme.of(context).textTheme.headlineMedium),
                           const SizedBox(height: 10),
                           Text('Score: $_score / ${questions.length}'),

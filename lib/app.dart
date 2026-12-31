@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'shared/widgets/error_boundary.dart';
+import 'shared/widgets/sakshi_loading_screen.dart';
 
 class SakshiVaniApp extends ConsumerWidget {
   const SakshiVaniApp({super.key});
@@ -16,13 +19,22 @@ class SakshiVaniApp extends ConsumerWidget {
     return bootstrap.when(
       loading: () => MaterialApp(
         debugShowCheckedModeBanner: false,
+        title: 'Sakshi Vani',
         theme: AppTheme.lightTheme,
-        home: const _SplashScreen(),
+        darkTheme: AppTheme.darkTheme,
+        themeMode: themeMode,
+        home: const SakshiLoadingScreen(),
       ),
       error: (error, _) => MaterialApp(
         debugShowCheckedModeBanner: false,
+        title: 'Sakshi Vani',
         theme: AppTheme.lightTheme,
-        home: _BootstrapErrorScreen(error: error.toString()),
+        darkTheme: AppTheme.darkTheme,
+        themeMode: themeMode,
+        home: _BootstrapErrorScreen(
+          error: error,
+          onRetry: () => ref.invalidate(appBootstrapProvider),
+        ),
       ),
       data: (_) {
         final router = ref.watch(appRouterProvider);
@@ -33,70 +45,59 @@ class SakshiVaniApp extends ConsumerWidget {
           darkTheme: AppTheme.darkTheme,
           themeMode: themeMode,
           routerConfig: router,
+          builder: (BuildContext context, Widget? child) {
+            final bool isDark = Theme.of(context).brightness == Brightness.dark;
+            final SystemUiOverlayStyle overlay = (isDark
+                    ? SystemUiOverlayStyle.light
+                    : SystemUiOverlayStyle.dark)
+                .copyWith(statusBarColor: Colors.transparent);
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: overlay,
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
         );
       },
     );
   }
 }
 
-class _SplashScreen extends StatelessWidget {
-  const _SplashScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              colors.surface,
-              colors.surfaceContainerHighest,
-            ],
-          ),
-        ),
-        child: const Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.auto_stories_rounded, size: 44),
-              SizedBox(height: 12),
-              Text('साक्षी वाणी', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
-              SizedBox(height: 16),
-              SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2.2),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _BootstrapErrorScreen extends StatelessWidget {
-  const _BootstrapErrorScreen({required this.error});
+  const _BootstrapErrorScreen({
+    required this.error,
+    required this.onRetry,
+  });
 
-  final String error;
+  final Object error;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final String message = friendlyErrorMessage(
+      error,
+      fallback: 'We could not finish starting Sakshi Vani. Please try again.',
+    );
     return Scaffold(
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [
+            children: <Widget>[
               const Icon(Icons.error_outline_rounded, size: 48),
               const SizedBox(height: 12),
-              const Text('Initialization failed', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              const Text(
+                'Initialization failed',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 8),
-              Text(error, textAlign: TextAlign.center),
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Retry'),
+              ),
             ],
           ),
         ),

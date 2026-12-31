@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
 import '../../../data/repositories/planner_repository.dart';
+import '../../home/presentation/home_tab.dart' show progressStatsProvider;
 import '../../../shared/widgets/app_backdrop.dart';
 import '../../../shared/widgets/glass_card.dart';
+import '../../../shared/widgets/loading_skeleton.dart';
+import '../../../shared/widgets/sakshi_openrive_elements.dart';
 import '../../../shared/widgets/section_heading.dart';
 import '../domain/reading_plan.dart';
 import 'streak_heatmap.dart';
+import '../../../shared/widgets/error_boundary.dart';
 
 final activePlanProvider = FutureProvider<ActivePlan?>((ref) async {
   return ref.read(plannerRepositoryProvider).getActivePlan();
@@ -37,14 +43,15 @@ class PlannerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<ActivePlan?> active = ref.watch(activePlanProvider);
+    final AppStrings s = ref.watch(appStringsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Reading Planner')),
+      appBar: AppBar(title: Text(s.plannerTitle)),
       body: AppBackdrop(
         child: SafeArea(
           child: active.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (Object e, StackTrace _) => Center(child: Text('Planner error: $e')),
+            loading: () => const PlannerCardSkeleton(),
+            error: (Object e, StackTrace _) => Center(child: Text(friendlyErrorMessage(e, fallback: 'Could not load reading planner. Please try again.'))),
             data: (ActivePlan? plan) => plan == null
                 ? _PlanPicker(ref: ref)
                 : _ActivePlanView(ref: ref, active: plan),
@@ -65,9 +72,17 @@ class _PlanPicker extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
       children: <Widget>[
-        const SectionHeading(
-          title: 'Choose a reading plan',
-          subtitle: 'Daily Bible readings with progress tracking',
+        const Row(
+          children: <Widget>[
+            OpenRiveCompassRose(size: 40),
+            SizedBox(width: 10),
+            Expanded(
+              child: SectionHeading(
+                title: 'Choose a reading plan',
+                subtitle: 'Daily Bible readings with progress tracking',
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         ...plans.map((ReadingPlan p) => Padding(
@@ -111,11 +126,34 @@ class _ActivePlanView extends ConsumerWidget {
 
     Future<void> toggle(int dayIndex, bool value) async {
       await ref.read(plannerRepositoryProvider).setDayDone(active.planKey, dayIndex, value);
+      if (value) {
+        HapticFeedback.lightImpact();
+        await ref.read(progressRepositoryProvider).upsertPrayerLog(
+              date: DateTime.now(),
+              count: 1,
+              notes: 'Reading plan · Day ${dayIndex + 1}',
+            );
+        await ref.read(analyticsServiceProvider).logReadingPlanDayCompleted(
+              planKey: active.planKey,
+              dayIndex: dayIndex,
+            );
+        await ref.read(notificationServiceProvider).requestPermissionIfNeeded();
+        ref.invalidate(progressStatsProvider);
+      }
       ref.invalidate(completedDaysProvider(active.planKey));
       ref.invalidate(activityDatesProvider);
     }
 
-    final double progress = plan.totalDays == 0 ? 0 : done.length / plan.totalDays;
+    final int remaining = (plan.totalDays - done.length).clamp(0, plan.totalDays);
+    final bool pastHalf = done.length >= (plan.totalDays / 2);
+    // Goal-gradient: never show a dead-empty bar (starting a plan is step 1).
+    final double rawProgress = plan.totalDays == 0 ? 0 : done.length / plan.totalDays;
+    final double progress = rawProgress == 0 ? 0.08 : rawProgress;
+    final String progressLabel = remaining == 0
+        ? 'Complete'
+        : (pastHalf
+            ? '$remaining ${remaining == 1 ? 'day' : 'days'} to go'
+            : '${done.length} / ${plan.totalDays} days');
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
@@ -141,7 +179,7 @@ class _ActivePlanView extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
                   Text('Progress', style: Theme.of(context).textTheme.titleMedium),
-                  Text('${done.length} / ${plan.totalDays} days'),
+                  Text(progressLabel),
                 ],
               ),
               const SizedBox(height: 8),
@@ -149,6 +187,33 @@ class _ActivePlanView extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(value: progress, minHeight: 10),
               ),
+              if (done.length >= plan.totalDays) ...<Widget>[
+                const SizedBox(height: 10),
+                Row(
+                  children: <Widget>[
+                    Icon(Icons.check_circle_outline, size: 18, color: Theme.of(context).colorScheme.primary),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Plan complete. Choose a new reading plan whenever you are ready.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ] else if (done.contains(today)) ...<Widget>[
+                const SizedBox(height: 10),
+                Row(
+                  children: <Widget>[
+                    Icon(Icons.check_circle_outline, size: 18, color: Theme.of(context).colorScheme.primary),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Today\'s reading is complete.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

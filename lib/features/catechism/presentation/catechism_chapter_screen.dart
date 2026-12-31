@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
 import '../../../core/utils/clean_markdown.dart';
 import '../../../data/models/catechism_chapter.dart';
+import '../../../services/tts_service.dart';
+import '../../../shared/widgets/app_backdrop.dart';
+import '../../../shared/widgets/loading_skeleton.dart';
 import '../../reader/controller/reader_settings_controller.dart';
 import '../../reader/domain/reader_settings.dart';
 import '../../reader/presentation/reader_settings_sheet.dart';
 import '../../reader/presentation/tts_feedback.dart';
-import '../../../services/tts_service.dart';
-import '../../../shared/widgets/app_backdrop.dart';
 import 'catechism_screen.dart';
+import '../../../shared/widgets/error_boundary.dart';
+
+const Curve _kReaderSettleCurve = Cubic(0.23, 1.0, 0.32, 1.0);
 
 class CatechismChapterScreen extends ConsumerStatefulWidget {
   const CatechismChapterScreen({super.key, required this.chapterId});
@@ -122,14 +128,27 @@ class _CatechismChapterScreenState extends ConsumerState<CatechismChapterScreen>
     final AsyncValue<List<CatechismChapter>> chapters =
         ref.watch(catechismChaptersProvider);
     final ReaderSettings settings = ref.watch(readerSettingsControllerProvider);
+    final AppStrings s = ref.watch(appStringsProvider);
     final ReaderPalette palette =
         ReaderPalette.resolve(settings, Theme.of(context).brightness);
+    final ColorScheme colors = Theme.of(context).colorScheme;
     final bool paper = settings.isPaperSurface;
+    final bool reduced = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+
+    final List<CatechismChapter>? loadedItems = chapters.value;
+    final int activeIndex = loadedItems == null
+        ? -1
+        : loadedItems.indexWhere((CatechismChapter c) => c.id == widget.chapterId);
+    final CatechismChapter? activeChapter =
+        activeIndex >= 0 ? loadedItems![activeIndex] : null;
+    final String rawForTts = activeChapter == null
+        ? ''
+        : cleanCatechismMarkdown(activeChapter.content);
 
     final Widget content = SafeArea(
       child: chapters.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object e, StackTrace _) => Center(child: Text('Could not load chapter: $e')),
+        loading: () => const ChapterBodySkeleton(),
+        error: (Object e, StackTrace _) => Center(child: Text(friendlyErrorMessage(e, fallback: 'Could not load chapter. Please try again.'))),
         data: (List<CatechismChapter> items) {
           final int index = items.indexWhere((CatechismChapter item) => item.id == widget.chapterId);
           if (index == -1) {
@@ -140,12 +159,34 @@ class _CatechismChapterScreenState extends ConsumerState<CatechismChapterScreen>
 
           return Column(
             children: <Widget>[
+              // Sticky chapter anchor header preserving the tapped card's
+              // leading badge + verbatim title (Agora 1129464228 pattern).
+              _AnchoredChapterHeader(
+                chapter: chapter,
+                chapterNumber: index + 1,
+                reducedMotion: reduced,
+                paper: paper,
+                palette: palette,
+              ),
               Expanded(
-                child: Markdown(
-                  data: md,
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  selectable: true,
-                  styleSheet: _markdownStyle(settings, palette),
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey<String>('body-${chapter.id}'),
+                  tween: Tween<double>(begin: reduced ? 1.0 : 0.0, end: 1.0),
+                  duration: reduced ? Duration.zero : const Duration(milliseconds: 230),
+                  curve: _kReaderSettleCurve,
+                  builder: (BuildContext context, double t, Widget? child) {
+                    final double dy = reduced ? 0.0 : (1.0 - t) * 10.0;
+                    return Opacity(
+                      opacity: t.clamp(0.0, 1.0),
+                      child: Transform.translate(offset: Offset(0, dy), child: child),
+                    );
+                  },
+                  child: Markdown(
+                    data: md,
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                    selectable: true,
+                    styleSheet: _markdownStyle(settings, palette),
+                  ),
                 ),
               ),
               _FooterNav(
@@ -153,6 +194,7 @@ class _CatechismChapterScreenState extends ConsumerState<CatechismChapterScreen>
                 total: items.length,
                 paper: paper,
                 palette: palette,
+                strings: s,
                 onPrev: index == 0
                     ? null
                     : () => context.pushReplacement('/catechism/${items[index - 1].id}'),
@@ -166,33 +208,125 @@ class _CatechismChapterScreenState extends ConsumerState<CatechismChapterScreen>
       ),
     );
 
-    final String rawForTts = chapters.value == null
-        ? ''
-        : () {
-            final int i = chapters.value!.indexWhere((c) => c.id == widget.chapterId);
-            return i == -1 ? '' : cleanCatechismMarkdown(chapters.value![i].content);
-          }();
-
-    return Scaffold(
-      backgroundColor: paper ? palette.background : null,
-      appBar: AppBar(
-        backgroundColor: paper ? palette.background : null,
-        foregroundColor: paper ? palette.text : null,
-        title: const Text('धर्मशिक्षा अध्ययन'),
-        actions: <Widget>[
-          IconButton(
-            tooltip: 'Reading settings',
-            icon: const Icon(Icons.text_fields),
-            onPressed: () => showReaderSettingsSheet(context),
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          if (context.canPop()) context.pop();
+        },
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: paper ? palette.background : colors.surface,
+          appBar: AppBar(
+            backgroundColor: paper ? palette.background : null,
+            foregroundColor: paper ? palette.text : null,
+            title: Text(s.catechismStudyTitle),
+            actions: <Widget>[
+              IconButton(
+                tooltip: 'Reading settings',
+                icon: const Icon(Icons.text_fields),
+                onPressed: () => showReaderSettingsSheet(context),
+              ),
+              IconButton(
+                tooltip: _isPlaying ? 'Pause' : 'Read aloud',
+                icon: Icon(_isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill),
+                onPressed: rawForTts.isEmpty ? null : () => _togglePlay(rawForTts, settings),
+              ),
+            ],
           ),
-          IconButton(
-            tooltip: _isPlaying ? 'Pause' : 'Read aloud',
-            icon: Icon(_isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill),
-            onPressed: rawForTts.isEmpty ? null : () => _togglePlay(rawForTts, settings),
+          body: paper ? content : AppBackdrop(child: content),
+        ),
+      ),
+    );
+  }
+}
+
+class _AnchoredChapterHeader extends StatelessWidget {
+  const _AnchoredChapterHeader({
+    required this.chapter,
+    required this.chapterNumber,
+    required this.reducedMotion,
+    required this.paper,
+    required this.palette,
+  });
+
+  final CatechismChapter chapter;
+  final int chapterNumber;
+  final bool reducedMotion;
+  final bool paper;
+  final ReaderPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+    final Color surface = paper
+        ? palette.highlight.withValues(alpha: 0.45)
+        : colors.surfaceContainerLow;
+    final Color border = (paper ? palette.subtle : colors.outlineVariant)
+        .withValues(alpha: 0.45);
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: BoxDecoration(
+        color: surface,
+        border: Border(
+          top: BorderSide(color: border),
+          bottom: BorderSide(color: border),
+        ),
+      ),
+      child: Row(
+        children: <Widget>[
+          HeroMode(
+            enabled: !reducedMotion,
+            child: Hero(
+              tag: 'catechism-badge-${chapter.id}',
+              child: Material(
+                type: MaterialType.transparency,
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colors.primary,
+                  ),
+                  child: Text(
+                    '$chapterNumber',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: colors.onPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: HeroMode(
+              enabled: !reducedMotion,
+              child: Hero(
+                tag: 'catechism-title-${chapter.id}',
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Text(
+                    chapter.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: paper ? palette.text : colors.onSurface,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
-      body: paper ? content : AppBackdrop(child: content),
     );
   }
 }
@@ -205,6 +339,7 @@ class _FooterNav extends StatelessWidget {
     required this.onNext,
     required this.paper,
     required this.palette,
+    required this.strings,
   });
 
   final int index;
@@ -213,6 +348,7 @@ class _FooterNav extends StatelessWidget {
   final VoidCallback? onNext;
   final bool paper;
   final ReaderPalette palette;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -230,11 +366,19 @@ class _FooterNav extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          TextButton.icon(onPressed: onPrev, icon: const Icon(Icons.arrow_back), label: const Text('Previous')),
+          TextButton.icon(
+            onPressed: onPrev,
+            icon: const Icon(Icons.arrow_back),
+            label: Text(strings.catechismPrevious),
+          ),
           const Spacer(),
           Text('${index + 1} / $total', style: TextStyle(color: paper ? palette.text : null)),
           const Spacer(),
-          TextButton.icon(onPressed: onNext, icon: const Icon(Icons.arrow_forward), label: const Text('Next')),
+          TextButton.icon(
+            onPressed: onNext,
+            icon: const Icon(Icons.arrow_forward),
+            label: Text(strings.catechismNext),
+          ),
         ],
       ),
     );

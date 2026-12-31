@@ -9,8 +9,12 @@ import '../../reader/presentation/reader_body.dart';
 import '../../reader/presentation/reader_settings_sheet.dart';
 import '../../reader/presentation/tts_feedback.dart';
 import '../../../services/tts_service.dart';
+import '../../learn/data/companion_repository.dart';
 import '../../../shared/widgets/app_backdrop.dart';
+import '../../../shared/widgets/loading_skeleton.dart';
 import '../../../shared/widgets/glass_card.dart';
+import '../../../shared/widgets/sakshi_openrive_elements.dart';
+import '../../../shared/widgets/error_boundary.dart';
 
 class SongReaderScreen extends ConsumerStatefulWidget {
   const SongReaderScreen({
@@ -88,6 +92,9 @@ class _SongReaderScreenState extends ConsumerState<SongReaderScreen> {
       final Song? loaded = next.valueOrNull;
       if (loaded != null) {
         ref.read(analyticsServiceProvider).logSongOpened(songId: loaded.id, book: widget.book);
+        ref
+            .read(companionControllerProvider.notifier)
+            .recordHymnPracticed(songKey: '${widget.book}:${loaded.id}');
       }
     });
     final AsyncValue<Song?> song = ref.watch(songByIdProvider(songRef));
@@ -124,8 +131,8 @@ class _SongReaderScreenState extends ConsumerState<SongReaderScreen> {
         ],
       ),
       body: song.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object e, StackTrace _) => Center(child: Text('Could not load song: $e')),
+        loading: () => const ChapterBodySkeleton(),
+        error: (Object e, StackTrace _) => Center(child: Text(friendlyErrorMessage(e, fallback: 'Could not load song. Please try again.'))),
         data: (Song? value) {
           if (value == null) {
             return const Center(child: Text('Song not found.'));
@@ -234,6 +241,11 @@ class _PlaybackBar extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          if (isPlaying)
+            const Padding(
+              padding: EdgeInsets.only(left: 8, right: 2),
+              child: OpenRiveAudioEqualizer(size: 24, playing: true),
+            ),
           IconButton(
             onPressed: onPlayPause,
             color: fg,
