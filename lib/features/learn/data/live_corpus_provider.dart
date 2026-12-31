@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/providers.dart';
+import '../../../core/utils/clean_markdown.dart';
 import '../../../data/models/catechism_chapter.dart';
 import '../../../data/models/song.dart';
 import '../../../data/search/hybrid_tracker.dart';
@@ -51,10 +52,15 @@ final FutureProvider<HybridCorpusMatcher> liveHybridMatcherProvider =
   }
 
   for (final CatechismChapter c in chapters) {
-    final List<String> lines = c.content
+    final List<String> lines = cleanCatechismMarkdown(c.content)
         .split('\n')
-        .map((String l) => l.trim())
-        .where((String l) => l.length >= 14 && !l.startsWith('#'))
+        .map((String l) => l
+            .replaceAll(RegExp(r'^#{1,6}\s*'), '')
+            .replaceAll(RegExp(r'^>\s*'), '')
+            .replaceAll(RegExp(r'\*\*|\*|_'), '')
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trim())
+        .where((String l) => l.length >= 14)
         .toList(growable: false);
     if (lines.isNotEmpty) {
       docs.add(HybridCorpusDoc(

@@ -339,7 +339,8 @@ class ThirtyDayHeatmap extends StatelessWidget {
               }
 
               return Tooltip(
-                message: '${d.day}/${d.month}: ${secs > 0 ? SessionSummary.formatDuration(secs) : (hasActivity ? 'Active' : 'Rest day')}',
+                message:
+                    '${d.day}/${d.month}: ${secs > 0 ? SessionSummary.formatDuration(secs) : (hasActivity ? (s.isHi ? 'सक्रिय' : 'Active') : (s.isHi ? 'विश्राम दिवस' : 'Rest day'))}',
                 child: Container(
                   decoration: BoxDecoration(
                     color: fill,
@@ -355,11 +356,23 @@ class ThirtyDayHeatmap extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: <Widget>[
-              _chipStat(s.longestRun, '${insights.longestRun}d', ink, muted),
+              _chipStat(
+                  s.longestRun,
+                  s.isHi ? '${insights.longestRun} दिन' : '${insights.longestRun}d',
+                  ink,
+                  muted),
               const SizedBox(width: 12),
-              _chipStat(s.breaksLabel, '${insights.breaksTaken30}d', ink, muted),
+              _chipStat(
+                  s.breaksLabel,
+                  s.isHi ? '${insights.breaksTaken30} दिन' : '${insights.breaksTaken30}d',
+                  ink,
+                  muted),
               const SizedBox(width: 12),
-              _chipStat(s.recoveredLabel, '${insights.graceRecoveries30}x', ink, muted),
+              _chipStat(
+                  s.recoveredLabel,
+                  s.isHi ? '${insights.graceRecoveries30} बार' : '${insights.graceRecoveries30}x',
+                  ink,
+                  muted),
             ],
           ),
           const SizedBox(height: 8),

@@ -705,12 +705,14 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                       dense: true,
                                       contentPadding: EdgeInsets.zero,
                                       leading: Icon(
-                                        Icons.music_note_rounded,
+                                        m.doc.source == 'catechism'
+                                            ? Icons.menu_book_rounded
+                                            : Icons.music_note_rounded,
                                         size: 18,
                                         color: primary,
                                       ),
                                       title: Text(
-                                        '${m.doc.id}  ${m.doc.title}',
+                                        _friendlyCorpusTitle(m.doc, isHi: isHi),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -1102,7 +1104,9 @@ class _PracticeAloudSheetState extends State<_PracticeAloudSheet> {
                         : _stepNext,
                     child: Center(
                       child: Text(
-                        _aligner.isComplete ? 'Done' : 'Next word',
+                        widget.languageCode == 'hi'
+                            ? (_aligner.isComplete ? 'पूर्ण' : 'अगला शब्द')
+                            : (_aligner.isComplete ? 'Done' : 'Next word'),
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -1281,4 +1285,18 @@ class _DailyStepsCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _friendlyCorpusTitle(HybridCorpusDoc doc, {required bool isHi}) {
+  if (doc.source == 'catechism') {
+    return doc.title;
+  }
+  final String numPart = doc.id.contains('-') ? doc.id.split('-').last : '';
+  if (doc.source == 'sakshivani_hi' && numPart.isNotEmpty) {
+    return isHi ? 'गीत $numPart · ${doc.title}' : 'Geet $numPart · ${doc.title}';
+  }
+  if (doc.source == 'durang_mundari' && numPart.isNotEmpty) {
+    return isHi ? 'दुरंग $numPart · ${doc.title}' : 'Durang $numPart · ${doc.title}';
+  }
+  return doc.title;
 }

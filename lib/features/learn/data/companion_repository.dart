@@ -30,16 +30,6 @@ class LearningPathNode {
 const List<LearningPathNode> kLearningPathNodes = <LearningPathNode>[
   // ── Unit 1: Psalms of Peace (4 stones) ───────────────────────────────────
   LearningPathNode(
-    id: 'psalm_23_1_en',
-    unit: 1,
-    title: 'Psalm 23:1',
-    titleHi: 'भजन 23:1 (EN)',
-    reference: 'Psalm 23:1',
-    languageCode: 'en',
-    category: 'word',
-    text: 'The Lord is my shepherd I shall not want',
-  ),
-  LearningPathNode(
     id: 'psalm_23_1_hi',
     unit: 1,
     title: 'भजन संहिता 23:1',
@@ -48,6 +38,16 @@ const List<LearningPathNode> kLearningPathNodes = <LearningPathNode>[
     languageCode: 'hi',
     category: 'word',
     text: 'यहोवा मेरा चरवाहा है मुझे कुछ घटी न होगी',
+  ),
+  LearningPathNode(
+    id: 'psalm_23_1_en',
+    unit: 1,
+    title: 'Psalm 23:1',
+    titleHi: 'भजन 23:1 (EN)',
+    reference: 'Psalm 23:1',
+    languageCode: 'en',
+    category: 'word',
+    text: 'The Lord is my shepherd I shall not want',
   ),
   LearningPathNode(
     id: 'psalm_23_2_hi',

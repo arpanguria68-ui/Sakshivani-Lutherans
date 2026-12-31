@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/l10n/app_strings.dart';
+import '../../../core/providers.dart';
 import '../../../shared/widgets/app_backdrop.dart';
 
 enum LegalDocument { privacy, terms }
@@ -11,28 +14,30 @@ enum LegalLanguage { en, hi }
 
 /// In-app viewer for Privacy Policy / Terms (EN + HI) so users can read
 /// offline and Play reviewers can verify disclosure without leaving the app.
-class LegalDocumentScreen extends StatefulWidget {
+class LegalDocumentScreen extends ConsumerStatefulWidget {
   const LegalDocumentScreen({
     super.key,
     required this.document,
-    this.initialLanguage = LegalLanguage.en,
+    this.initialLanguage,
   });
 
   final LegalDocument document;
-  final LegalLanguage initialLanguage;
+  final LegalLanguage? initialLanguage;
 
   @override
-  State<LegalDocumentScreen> createState() => _LegalDocumentScreenState();
+  ConsumerState<LegalDocumentScreen> createState() => _LegalDocumentScreenState();
 }
 
-class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
+class _LegalDocumentScreenState extends ConsumerState<LegalDocumentScreen> {
   late LegalLanguage _language;
   late Future<String> _loadFuture;
 
   @override
   void initState() {
     super.initState();
-    _language = widget.initialLanguage;
+    final AppLanguage appLang = ref.read(appLanguageControllerProvider);
+    _language = widget.initialLanguage ??
+        (appLang == AppLanguage.hi ? LegalLanguage.hi : LegalLanguage.en);
     _loadFuture = _load();
   }
 
@@ -69,6 +74,16 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
     });
   }
 
+  void _handleLink(String text, String? href, String title) {
+    final String h = (href ?? '').toLowerCase();
+    final String t = text.toLowerCase();
+    if (h.contains('hi') || t.contains('हिंदी') || t.contains('hindi')) {
+      _setLanguage(LegalLanguage.hi);
+    } else if (h.contains('en') || t.contains('english')) {
+      _setLanguage(LegalLanguage.en);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
@@ -93,10 +108,6 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
               onSelectionChanged: (Set<LegalLanguage> next) {
                 _setLanguage(next.first);
               },
-              style: ButtonStyle(
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
             ),
           ),
         ],
@@ -113,7 +124,9 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Could not load document.\n${snapshot.error ?? ''}',
+                    _language == LegalLanguage.hi
+                        ? 'दस्तावेज़ लोड नहीं हो सका।\n${snapshot.error ?? ''}'
+                        : 'Could not load document.\n${snapshot.error ?? ''}',
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -122,6 +135,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
             return Markdown(
               data: snapshot.data!,
               selectable: true,
+              onTapLink: _handleLink,
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
                 p: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
