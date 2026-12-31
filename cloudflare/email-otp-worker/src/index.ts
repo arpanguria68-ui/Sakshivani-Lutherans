@@ -12,6 +12,10 @@ const SEND_LIMIT_PER_IP = 10;
 const SEND_WINDOW_SECONDS = 3600;
 const VERIFY_MAX_ATTEMPTS = 5;
 const VERIFY_LOCKOUT_SECONDS = 900;
+const MAX_BODY_BYTES = 1024;
+const MAX_EMAIL_LENGTH = 254;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const OTP_CODE_RE = /^\d{6}$/;
 
 function randomCode(): string {
   const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
@@ -19,7 +23,51 @@ function randomCode(): string {
 }
 
 function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return email.length > 0 && email.length <= MAX_EMAIL_LENGTH && EMAIL_RE.test(email);
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length) {
+    return false;
+  }
+  let diff = 0;
+  for (let i = 0; i < ab.length; i++) {
+    diff |= ab[i] ^ bb[i];
+  }
+  return diff === 0;
+}
+
+async function readJsonObject(
+  request: Request,
+): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; status: number; error: string }> {
+  const contentLength = request.headers.get('Content-Length');
+  if (contentLength !== null) {
+    const parsedLength = Number.parseInt(contentLength, 10);
+    if (Number.isFinite(parsedLength) && parsedLength > MAX_BODY_BYTES) {
+      return { ok: false, status: 413, error: 'payload-too-large' };
+    }
+  }
+  const text = await request.text();
+  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) {
+    return { ok: false, status: 413, error: 'payload-too-large' };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { ok: false, status: 400, error: 'invalid-json' };
+  }
+  if (!isPlainObject(parsed)) {
+    return { ok: false, status: 400, error: 'invalid-request' };
+  }
+  return { ok: true, data: parsed };
 }
 
 function clientIp(request: Request): string {
@@ -123,7 +171,12 @@ const CORS_HEADERS = {
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...CORS_HEADERS,
+    },
   });
 }
 
@@ -136,11 +189,13 @@ export default {
     const url = new URL(request.url);
 
     if (request.method === 'POST' && url.pathname === '/send-code') {
-      const body = await request
-        .json<{ email?: string }>()
-        .catch((): { email?: string } => ({}));
-      const email = body.email?.trim().toLowerCase();
-      if (!email || !isValidEmail(email)) {
+      const parsed = await readJsonObject(request);
+      if (!parsed.ok) {
+        return json({ error: parsed.error }, parsed.status);
+      }
+      const rawEmail = parsed.data.email;
+      const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+      if (!isValidEmail(email)) {
         return json({ error: 'invalid-email' }, 400);
       }
 
@@ -169,19 +224,26 @@ export default {
       try {
         await sendCodeEmail(env, email, code);
       } catch (e) {
-        return json({ error: 'send-failed', message: String(e) }, 502);
+        console.error('send-code email dispatch failed', e instanceof Error ? e.message : 'unknown');
+        return json({ error: 'send-failed' }, 502);
       }
       return json({ ok: true });
     }
 
     if (request.method === 'POST' && url.pathname === '/verify-code') {
-      const body = await request
-        .json<{ email?: string; code?: string }>()
-        .catch((): { email?: string; code?: string } => ({}));
-      const email = body.email?.trim().toLowerCase();
-      const code = body.code?.trim();
-      if (!email || !code) {
-        return json({ error: 'invalid-request' }, 400);
+      const parsed = await readJsonObject(request);
+      if (!parsed.ok) {
+        return json({ error: parsed.error }, parsed.status);
+      }
+      const rawEmail = parsed.data.email;
+      const rawCode = parsed.data.code;
+      const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+      const code = typeof rawCode === 'string' ? rawCode.trim() : '';
+      if (!isValidEmail(email)) {
+        return json({ error: 'invalid-email' }, 400);
+      }
+      if (!OTP_CODE_RE.test(code)) {
+        return json({ error: 'invalid-code-format' }, 400);
       }
 
       const attemptsKey = `verify-attempts:${email}`;
@@ -193,7 +255,7 @@ export default {
 
       const key = `otp:${email}`;
       const stored = await env.OTP_KV.get(key);
-      if (!stored || stored !== code) {
+      if (!stored || !timingSafeEqual(stored, code)) {
         await env.OTP_KV.put(attemptsKey, String(attempts + 1), {
           expirationTtl: VERIFY_LOCKOUT_SECONDS,
         });
