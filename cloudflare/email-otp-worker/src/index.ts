@@ -168,7 +168,11 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-function json(data: unknown, status = 200): Response {
+function json(
+  data: unknown,
+  status = 200,
+  extraHeaders: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
@@ -176,27 +180,68 @@ function json(data: unknown, status = 200): Response {
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       ...CORS_HEADERS,
+      ...extraHeaders,
     },
   });
 }
 
+function logEvent(
+  level: 'info' | 'error',
+  fields: Record<string, string | number | boolean>,
+): void {
+  const line = JSON.stringify({
+    ts: new Date().toISOString(),
+    level,
+    ...fields,
+  });
+  if (level === 'error') {
+    console.error(line);
+  } else {
+    console.log(line);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const reqId = crypto.randomUUID();
+    const started = Date.now();
+    const url = new URL(request.url);
+
+    const finish = (res: Response): Response => {
+      const headers = new Headers(res.headers);
+      headers.set('X-Request-Id', reqId);
+      const out = new Response(res.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers,
+      });
+      logEvent(res.status >= 500 ? 'error' : 'info', {
+        reqId,
+        method: request.method,
+        path: url.pathname,
+        status: res.status,
+        ms: Date.now() - started,
+      });
+      return out;
+    };
+
     if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: CORS_HEADERS });
+      return finish(new Response(null, { headers: CORS_HEADERS }));
     }
 
-    const url = new URL(request.url);
+    if (request.method === 'GET' && url.pathname === '/health') {
+      return finish(json({ ok: true, service: 'sakshivani-email-otp' }));
+    }
 
     if (request.method === 'POST' && url.pathname === '/send-code') {
       const parsed = await readJsonObject(request);
       if (!parsed.ok) {
-        return json({ error: parsed.error }, parsed.status);
+        return finish(json({ error: parsed.error }, parsed.status));
       }
       const rawEmail = parsed.data.email;
       const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
       if (!isValidEmail(email)) {
-        return json({ error: 'invalid-email' }, 400);
+        return finish(json({ error: 'invalid-email' }, 400));
       }
 
       const ip = clientIp(request);
@@ -213,7 +258,9 @@ export default {
         SEND_WINDOW_SECONDS,
       );
       if (!emailAllowed || !ipAllowed) {
-        return json({ error: 'rate-limited' }, 429);
+        return finish(
+          json({ error: 'rate-limited' }, 429, { 'Retry-After': String(SEND_WINDOW_SECONDS) }),
+        );
       }
 
       const code = randomCode();
@@ -224,33 +271,41 @@ export default {
       try {
         await sendCodeEmail(env, email, code);
       } catch (e) {
-        console.error('send-code email dispatch failed', e instanceof Error ? e.message : 'unknown');
-        return json({ error: 'send-failed' }, 502);
+        logEvent('error', {
+          reqId,
+          event: 'send_code_failed',
+          reason: e instanceof Error ? e.name : 'unknown',
+        });
+        return finish(json({ error: 'send-failed' }, 502));
       }
-      return json({ ok: true });
+      return finish(json({ ok: true }));
     }
 
     if (request.method === 'POST' && url.pathname === '/verify-code') {
       const parsed = await readJsonObject(request);
       if (!parsed.ok) {
-        return json({ error: parsed.error }, parsed.status);
+        return finish(json({ error: parsed.error }, parsed.status));
       }
       const rawEmail = parsed.data.email;
       const rawCode = parsed.data.code;
       const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
       const code = typeof rawCode === 'string' ? rawCode.trim() : '';
       if (!isValidEmail(email)) {
-        return json({ error: 'invalid-email' }, 400);
+        return finish(json({ error: 'invalid-email' }, 400));
       }
       if (!OTP_CODE_RE.test(code)) {
-        return json({ error: 'invalid-code-format' }, 400);
+        return finish(json({ error: 'invalid-code-format' }, 400));
       }
 
       const attemptsKey = `verify-attempts:${email}`;
       const attemptsRaw = await env.OTP_KV.get(attemptsKey);
       const attempts = attemptsRaw ? Number.parseInt(attemptsRaw, 10) : 0;
       if (attempts >= VERIFY_MAX_ATTEMPTS) {
-        return json({ error: 'too-many-attempts' }, 429);
+        return finish(
+          json({ error: 'too-many-attempts' }, 429, {
+            'Retry-After': String(VERIFY_LOCKOUT_SECONDS),
+          }),
+        );
       }
 
       const key = `otp:${email}`;
@@ -259,15 +314,15 @@ export default {
         await env.OTP_KV.put(attemptsKey, String(attempts + 1), {
           expirationTtl: VERIFY_LOCKOUT_SECONDS,
         });
-        return json({ error: 'invalid-code' }, 401);
+        return finish(json({ error: 'invalid-code' }, 401));
       }
       await env.OTP_KV.delete(key);
       await env.OTP_KV.delete(attemptsKey);
 
       const token = await createFirebaseCustomToken(env, uidForEmail(email));
-      return json({ token });
+      return finish(json({ token }));
     }
 
-    return json({ error: 'not-found' }, 404);
+    return finish(json({ error: 'not-found' }, 404));
   },
 };

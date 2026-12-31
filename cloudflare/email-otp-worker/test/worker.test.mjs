@@ -129,5 +129,30 @@ test('locks out after 5 wrong 6-digit attempts and keeps headers non-cacheable',
     env,
   );
   assert.equal(locked.status, 429);
+  assert.equal(locked.headers.get('Retry-After'), '900');
+  assert.ok(locked.headers.get('X-Request-Id'));
   assert.deepEqual(await locked.json(), { error: 'too-many-attempts' });
+});
+
+test('GET /health returns ok with request id header', async () => {
+  const kv = createMemoryKv();
+  const res = await worker.fetch(
+    new Request('https://worker.example/health', { method: 'GET' }),
+    makeEnv(kv),
+  );
+  assert.equal(res.status, 200);
+  assert.ok(res.headers.get('X-Request-Id'));
+  assert.deepEqual(await res.json(), { ok: true, service: 'sakshivani-email-otp' });
+});
+
+test('rate-limited /send-code returns 429 with Retry-After header', async () => {
+  const kv = createMemoryKv();
+  await kv.put('rate:send:email:user@example.com', '3');
+  const res = await worker.fetch(
+    post('/send-code', { email: 'user@example.com' }),
+    makeEnv(kv),
+  );
+  assert.equal(res.status, 429);
+  assert.equal(res.headers.get('Retry-After'), '3600');
+  assert.deepEqual(await res.json(), { error: 'rate-limited' });
 });
