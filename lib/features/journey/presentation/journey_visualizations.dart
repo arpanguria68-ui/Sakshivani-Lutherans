@@ -152,22 +152,28 @@ class RhythmRingCard extends StatelessWidget {
                 accentColor: _VizColors.gold,
               ),
               child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      SessionSummary.formatDuration(summary.weekSeconds),
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: ink,
-                      ),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(
+                          SessionSummary.formatDuration(summary.weekSeconds),
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: ink,
+                          ),
+                        ),
+                        Text(
+                          ringSubLabel,
+                          style: TextStyle(fontSize: 11, color: muted),
+                        ),
+                      ],
                     ),
-                    Text(
-                      ringSubLabel,
-                      style: TextStyle(fontSize: 11, color: muted),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -210,9 +216,25 @@ class RhythmRingCard extends StatelessWidget {
 
   Widget _metricRow(String label, String value, Color ink, Color muted) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: <Widget>[
-        Expanded(child: Text(label, style: TextStyle(fontSize: 12, color: muted))),
-        Text(value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: ink)),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 12, color: muted),
+            softWrap: true,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            softWrap: true,
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: ink),
+          ),
+        ),
       ],
     );
   }

@@ -243,12 +243,14 @@ class VerseHeroSkeleton extends StatelessWidget {
                   const SkeletonLine(width: 40, height: 2),
                   if (caption != null) ...<Widget>[
                     const SizedBox(height: 12),
-                    Text(
-                      caption!,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurface.withValues(alpha: 0.62),
-                          ),
+                    ExcludeSemantics(
+                      child: Text(
+                        caption!,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: colors.onSurface.withValues(alpha: 0.62),
+                            ),
+                      ),
                     ),
                   ],
                 ],

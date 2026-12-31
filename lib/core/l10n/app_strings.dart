@@ -351,7 +351,7 @@ class AppStrings {
   String get completeLabel => _t('पूर्ण', 'Complete');
   String daysToGo(int n) => isHi ? '$n दिन शेष' : '$n ${n == 1 ? 'day' : 'days'} to go';
   String get todaysReadingDone => _t('आज का पठन पूर्ण हो गया।', "Today's reading is complete.");
-  String get stopBtn => _t('बंद करें', 'Stop');
+  String get stopBtn => _t('ऑडियो रोकें', 'Stop audio');
   String get saveOrShareVerse => _t('वचन सहेजें या साझा करें', 'Save or share a verse');
   String get statusImageLabel => _t('स्टेटस छवि', 'Status Image');
   String get previousChapterTooltip => _t('पिछला अध्याय', 'Previous chapter');

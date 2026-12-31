@@ -313,10 +313,17 @@ class _JourneyTabState extends ConsumerState<JourneyTab> {
                 decoration: InputDecoration(labelText: s.prayerCountLabel),
               ),
               const SizedBox(height: 8),
-              TextField(
-                controller: notesController,
-                maxLines: 3,
-                decoration: InputDecoration(labelText: s.notesLabel),
+              Semantics(
+                label: s.notesLabel,
+                textField: true,
+                child: TextField(
+                  controller: notesController,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    labelText: s.notesLabel,
+                    hintText: s.notesLabel,
+                  ),
+                ),
               ),
             ],
           ),

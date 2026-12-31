@@ -165,7 +165,7 @@ class TactileSegmentBar extends StatelessWidget {
     final Color idleText = isDark ? AppColors.darkInkMuted : AppColors.inkMuted;
 
     return Container(
-      height: 44,
+      height: 48,
       padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: BoxDecoration(
         color: track,

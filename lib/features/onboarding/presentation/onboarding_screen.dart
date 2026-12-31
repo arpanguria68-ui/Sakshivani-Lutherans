@@ -218,20 +218,41 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    // Top brand + skip
+                    // Top brand + language toggle + skip
                     Row(
                       children: <Widget>[
-                        Text(
-                          s.appTitle,
-                          style: TextStyle(
-                            fontFamily: 'NotoSerifDevanagari',
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: primary,
+                        Expanded(
+                          child: Text(
+                            s.appTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'NotoSerifDevanagari',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: primary,
+                            ),
                           ),
                         ),
-                        const Spacer(),
                         TextButton(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                          ),
+                          onPressed: () => ref.read(appLanguageControllerProvider.notifier).toggle(),
+                          child: Text(
+                            s.isHi ? 'EN' : 'हिंदी',
+                            style: TextStyle(
+                              color: primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                          ),
                           onPressed: _skip,
                           child: Text(s.skipBtn, style: TextStyle(color: muted)),
                         ),

@@ -200,55 +200,59 @@ class _ClayNavBar extends StatelessWidget {
         ],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: List<Widget>.generate(items.length, (int i) {
           final bool selected = i == index;
           final bool emphasized = items[i].route == '/tab/songs';
 
           if (emphasized) {
-            return Semantics(
-              button: true,
-              selected: selected,
-              label: items[i].label,
-              child: InkWell(
-                onTap: () => onSelect(i),
-                borderRadius: BorderRadius.circular(24),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 56, minHeight: 48),
-                  child: AnimatedContainer(
-                    duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? active.withValues(alpha: isDark ? 0.18 : 0.12)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: selected ? _primary : _primary.withValues(alpha: isDark ? 0.24 : 0.14),
+            return Expanded(
+              child: Semantics(
+                button: true,
+                selected: selected,
+                label: items[i].label,
+                child: InkWell(
+                  onTap: () => onSelect(i),
+                  borderRadius: BorderRadius.circular(24),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: AnimatedContainer(
+                      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? active.withValues(alpha: isDark ? 0.18 : 0.12)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: selected ? _primary : _primary.withValues(alpha: isDark ? 0.24 : 0.14),
+                            ),
+                            child: Icon(
+                              selected ? items[i].activeIcon : items[i].icon,
+                              color: selected ? Colors.white : active,
+                              size: 16,
+                            ),
                           ),
-                          child: Icon(
-                            selected ? items[i].activeIcon : items[i].icon,
-                            color: selected ? Colors.white : active,
-                            size: 16,
+                          const SizedBox(height: 1),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: EyebrowLabel(
+                              items[i].label,
+                              fontSize: 11,
+                              color: selected ? active : inactive,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 1),
-                        EyebrowLabel(
-                          items[i].label,
-                          fontSize: 11,
-                          color: selected ? active : inactive,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -256,39 +260,44 @@ class _ClayNavBar extends StatelessWidget {
             );
           }
 
-          return Semantics(
-            button: true,
-            selected: selected,
-            label: items[i].label,
-            child: InkWell(
-              onTap: () => onSelect(i),
-              borderRadius: BorderRadius.circular(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 56, minHeight: 48),
-                child: AnimatedContainer(
-                  duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: selected ? active.withValues(alpha: isDark ? 0.18 : 0.12) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        selected ? items[i].activeIcon : items[i].icon,
-                        size: 21,
-                        color: selected ? active : inactive,
-                      ),
-                      const SizedBox(height: 2),
-                      EyebrowLabel(
-                        items[i].label,
-                        fontSize: 11,
-                        color: selected ? active : inactive,
-                      ),
-                    ],
+          return Expanded(
+            child: Semantics(
+              button: true,
+              selected: selected,
+              label: items[i].label,
+              child: InkWell(
+                onTap: () => onSelect(i),
+                borderRadius: BorderRadius.circular(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: AnimatedContainer(
+                    duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: selected ? active.withValues(alpha: isDark ? 0.18 : 0.12) : Colors.transparent,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(
+                          selected ? items[i].activeIcon : items[i].icon,
+                          size: 21,
+                          color: selected ? active : inactive,
+                        ),
+                        const SizedBox(height: 2),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: EyebrowLabel(
+                            items[i].label,
+                            fontSize: 11,
+                            color: selected ? active : inactive,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

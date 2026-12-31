@@ -333,17 +333,20 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
         title: InkWell(
           onTap: _openChapterPicker,
           borderRadius: BorderRadius.circular(10),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Flexible(
-                  child: Text(title, overflow: TextOverflow.ellipsis),
-                ),
-                const SizedBox(width: 2),
-                const Icon(Icons.keyboard_arrow_down, size: 20),
-              ],
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Flexible(
+                    child: Text(title, overflow: TextOverflow.ellipsis),
+                  ),
+                  const SizedBox(width: 2),
+                  const Icon(Icons.keyboard_arrow_down, size: 20),
+                ],
+              ),
             ),
           ),
         ),

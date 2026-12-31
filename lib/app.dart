@@ -1,12 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/l10n/app_strings.dart';
 import 'core/providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'shared/widgets/error_boundary.dart';
 import 'shared/widgets/sakshi_loading_screen.dart';
+
+const List<LocalizationsDelegate<dynamic>> _kLocalizationsDelegates =
+    <LocalizationsDelegate<dynamic>>[
+  GlobalMaterialLocalizations.delegate,
+  GlobalWidgetsLocalizations.delegate,
+  GlobalCupertinoLocalizations.delegate,
+];
+
+const List<Locale> _kSupportedLocales = <Locale>[
+  Locale('hi'),
+  Locale('en'),
+];
 
 class SakshiVaniApp extends ConsumerWidget {
   const SakshiVaniApp({super.key});
@@ -15,11 +29,16 @@ class SakshiVaniApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<void> bootstrap = ref.watch(appBootstrapProvider);
     final ThemeMode themeMode = ref.watch(themeModeProvider);
+    final AppLanguage appLang = ref.watch(appLanguageControllerProvider);
+    final Locale locale = Locale(appLang.name);
 
     return bootstrap.when(
       loading: () => MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Sakshi Vani',
+        locale: locale,
+        supportedLocales: _kSupportedLocales,
+        localizationsDelegates: _kLocalizationsDelegates,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: themeMode,
@@ -28,6 +47,9 @@ class SakshiVaniApp extends ConsumerWidget {
       error: (error, _) => MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Sakshi Vani',
+        locale: locale,
+        supportedLocales: _kSupportedLocales,
+        localizationsDelegates: _kLocalizationsDelegates,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: themeMode,
@@ -41,6 +63,9 @@ class SakshiVaniApp extends ConsumerWidget {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
           title: 'Sakshi Vani',
+          locale: locale,
+          supportedLocales: _kSupportedLocales,
+          localizationsDelegates: _kLocalizationsDelegates,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: themeMode,
