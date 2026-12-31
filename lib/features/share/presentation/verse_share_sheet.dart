@@ -1188,7 +1188,7 @@ class _StatusPoster extends StatelessWidget {
         return _LutheranCrossMark(color: accent, size: 26);
       case _StampKind.dove:
         return Image.asset(
-          'assets/3d-icons/dove_bird.png',
+          'assets/3d-icons/dove_bird.webp',
           width: 34,
           height: 34,
           fit: BoxFit.contain,

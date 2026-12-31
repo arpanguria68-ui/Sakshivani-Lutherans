@@ -162,7 +162,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 eyebrow: s.todaysVerse,
                 quote: verse.text,
                 onTap: () => context.go('/tab/bible'),
-                accentSrc: 'assets/3d-icons/dove_bird.png',
+                accentSrc: 'assets/3d-icons/dove_bird.webp',
                 backgroundSrc: bgSettings.resolve(DateTime.now()),
                 glowIntensity: glow,
               );
@@ -323,7 +323,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                   children: <Widget>[
                     Expanded(
                       child: BentoCard(
-                        claySrc: 'assets/3d-icons/musical_note.png',
+                        claySrc: 'assets/3d-icons/musical_note.webp',
                         title: s.songsBookTitle,
                         description: s.songsBookDesc,
                         footerLabel: s.songsFooter,
@@ -335,7 +335,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: BentoCard(
-                        claySrc: 'assets/3d-icons/holy_bible.png',
+                        claySrc: 'assets/3d-icons/holy_bible.webp',
                         title: s.catechismTitle,
                         description: s.catechismDesc,
                         footerLabel: s.catechismTitle,
@@ -350,7 +350,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                   children: <Widget>[
                     Expanded(
                       child: BentoCard(
-                        claySrc: 'assets/3d-icons/journal_notebook.png',
+                        claySrc: 'assets/3d-icons/journal_notebook.webp',
                         title: s.plannerTitle,
                         description: s.plannerDesc,
                         footerLabel: s.plannerFooter,
@@ -363,7 +363,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: BentoCard(
-                        claySrc: 'assets/3d-icons/christian_cross.png',
+                        claySrc: 'assets/3d-icons/christian_cross.webp',
                         title: s.quizTitle,
                         description: s.quizDesc,
                         footerLabel: s.quizFooter,

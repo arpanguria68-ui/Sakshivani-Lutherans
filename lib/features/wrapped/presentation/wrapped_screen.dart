@@ -327,7 +327,7 @@ class _AchievementCard extends StatelessWidget {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Image.asset('assets/3d-icons/prayer_hands.png', width: 32, height: 32),
+                    Image.asset('assets/3d-icons/prayer_hands.webp', width: 32, height: 32),
                     const SizedBox(width: 10),
                     const Text(
                       'WHAT YOU GAVE TIME TO',
@@ -439,7 +439,7 @@ class _RhythmCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Image.asset('assets/3d-icons/holy_bible.png', width: 32, height: 32),
+                Image.asset('assets/3d-icons/holy_bible.webp', width: 32, height: 32),
                 const SizedBox(width: 10),
                 const Text(
                   'YOUR RHYTHM',
@@ -587,7 +587,7 @@ class _IdentityCard extends StatelessWidget {
             child: Column(
               children: <Widget>[
                 const Spacer(),
-                Image.asset('assets/3d-icons/dove_bird.png', width: 52, height: 52),
+                Image.asset('assets/3d-icons/dove_bird.webp', width: 52, height: 52),
                 const SizedBox(height: 18),
                 const Text(
                   'YOUR DEVOTIONAL RHYTHM',
