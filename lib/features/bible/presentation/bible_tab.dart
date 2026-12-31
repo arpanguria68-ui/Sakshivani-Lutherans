@@ -92,6 +92,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
 
   /// "Continue reading" card + a horizontal strip of recent chapters.
   Widget _continueAndRecent() {
+    final AppStrings s = ref.watch(appStringsProvider);
     final AsyncValue<Map<String, dynamic>?> last = ref.watch(bibleLastReadProvider);
     final AsyncValue<List<Map<String, dynamic>>> history = ref.watch(bibleHistoryProvider);
 
@@ -126,7 +127,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text('Continue reading', style: Theme.of(context).textTheme.bodySmall),
+                      Text(s.continueReading, style: Theme.of(context).textTheme.bodySmall),
                       Text(labelFor(lastRead),
                           style: Theme.of(context).textTheme.titleMedium),
                     ],
@@ -139,7 +140,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
           const SizedBox(height: 10),
         ],
         if (recents.isNotEmpty) ...<Widget>[
-          Text('Recent', style: Theme.of(context).textTheme.labelLarge),
+          Text(s.recentLabel, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 6),
           SizedBox(
             height: 40,
@@ -307,9 +308,9 @@ class _BibleTabState extends ConsumerState<BibleTab> {
               error: (Object e, StackTrace _) => Text(friendlyErrorMessage(e, fallback: 'Search failed. Please try again.')),
               data: (List<BibleVerse> result) {
                 if (result.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Text('No matching verses found.'),
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(s.noMatchingVerses),
                   );
                 }
                 return Column(
@@ -337,18 +338,18 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                                       return;
                                     }
                                     messenger.showSnackBar(
-                                      const SnackBar(content: Text('Verse copied')),
+                                      SnackBar(content: Text(s.verseCopiedMsg)),
                                     );
                                   },
                                   icon: const Icon(Icons.copy),
-                                  label: const Text('Copy'),
+                                  label: Text(s.copyBtn),
                                 ),
                                 TextButton.icon(
                                   onPressed: () {
                                     Share.share('${verse.reference}\n${verse.text}');
                                   },
                                   icon: const Icon(Icons.share),
-                                  label: const Text('Share'),
+                                  label: Text(s.shareBtn),
                                 ),
                               ],
                             ),
@@ -371,8 +372,8 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                     const SizedBox(height: 12),
                     Text(
                       ref.watch(bibleAssetReadyProvider).isLoading
-                          ? 'Downloading Bible data (one-time, ~40 MB)…'
-                          : 'Loading Bible…',
+                          ? s.downloadingBibleOnce
+                          : s.loadingBible,
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -389,7 +390,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                       ref.invalidate(bibleBooksProvider(_language));
                     },
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Retry download'),
+                    label: Text(s.retryDownloadBtn),
                   ),
                 ],
               ),
@@ -406,7 +407,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                         key: ValueKey<String>('book-$_language-$_bookIndex'),
                         initialValue: _bookIndex,
                         items: items,
-                        decoration: const InputDecoration(labelText: 'Book'),
+                        decoration: InputDecoration(labelText: s.bookLabel),
                         onChanged: (int? value) {
                           if (value == null) {
                             return;
@@ -424,7 +425,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                         key: ValueKey<String>('$_language-$_bookIndex-$_chapterIndex'),
                         initialValue: '${_chapterIndex + 1}',
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Chapter'),
+                        decoration: InputDecoration(labelText: s.chapterLabel),
                         onFieldSubmitted: (String value) async {
                           final int? parsed = int.tryParse(value);
                           if (parsed == null || parsed < 1) {
@@ -449,13 +450,13 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                 OutlinedButton.icon(
                   onPressed: _prevChapter,
                   icon: const Icon(Icons.arrow_back),
-                  label: const Text('Previous'),
+                  label: Text(s.catechismPrevious),
                 ),
                 const SizedBox(width: 12),
                 OutlinedButton.icon(
                   onPressed: _nextChapter,
                   icon: const Icon(Icons.arrow_forward),
-                  label: const Text('Next'),
+                  label: Text(s.catechismNext),
                 ),
               ],
             ),
@@ -476,15 +477,15 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                     FilledButton.icon(
                       onPressed: () => _openReader(_bookIndex, _chapterIndex),
                       icon: const Icon(Icons.auto_stories),
-                      label: const Text('Open reader'),
+                      label: Text(s.openReaderBtn),
                     ),
                     FilledButton.tonalIcon(
                       onPressed: () => _readChapter(chapterVerses, settings),
                       icon: Icon(_isReading ? Icons.pause : Icons.volume_up),
-                      label: Text(_isReading ? 'Pause' : 'Read aloud'),
+                      label: Text(_isReading ? s.pauseBtn : s.readAloudBtn),
                     ),
                     IconButton(
-                      tooltip: 'Reading settings',
+                      tooltip: s.readingSettingsTooltip,
                       icon: const Icon(Icons.text_fields),
                       onPressed: () => showReaderSettingsSheet(context),
                     ),
@@ -520,6 +521,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
   }
 
   Widget _verseCard(BibleVerse verse, TextStyle verseStyle) {
+    final AppStrings s = ref.watch(appStringsProvider);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: GlassCard(
@@ -534,7 +536,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
               spacing: 6,
               children: <Widget>[
                 ActionChip(
-                  label: const Text('Copy'),
+                  label: Text(s.copyBtn),
                   onPressed: () async {
                     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
                     await Clipboard.setData(
@@ -542,12 +544,12 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                     );
                     if (!mounted) return;
                     messenger.showSnackBar(
-                      const SnackBar(content: Text('Verse copied')),
+                      SnackBar(content: Text(s.verseCopiedMsg)),
                     );
                   },
                 ),
                 ActionChip(
-                  label: const Text('Share'),
+                  label: Text(s.shareBtn),
                   onPressed: () async {
                     final bgSettings = ref.read(verseBackgroundControllerProvider);
                     final BibleVerse? alt = await ref
@@ -564,7 +566,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                   },
                 ),
                 ActionChip(
-                  label: const Text('Favorite'),
+                  label: Text(s.favoriteTooltip),
                   onPressed: () async {
                     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
                     await ref.read(favoritesRepositoryProvider).toggleFavorite(
@@ -573,7 +575,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                         );
                     if (!mounted) return;
                     messenger.showSnackBar(
-                      const SnackBar(content: Text('Verse favorite updated')),
+                      SnackBar(content: Text(s.verseFavoriteUpdatedMsg)),
                     );
                   },
                 ),

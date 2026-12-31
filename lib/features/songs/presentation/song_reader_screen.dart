@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
 import '../../../data/models/song.dart';
 import '../../reader/controller/reader_settings_controller.dart';
@@ -98,6 +99,7 @@ class _SongReaderScreenState extends ConsumerState<SongReaderScreen> {
       }
     });
     final AsyncValue<Song?> song = ref.watch(songByIdProvider(songRef));
+    final AppStrings s = ref.watch(appStringsProvider);
     final ReaderSettings settings = ref.watch(readerSettingsControllerProvider);
     final ReaderPalette palette =
         ReaderPalette.resolve(settings, Theme.of(context).brightness);
@@ -107,15 +109,15 @@ class _SongReaderScreenState extends ConsumerState<SongReaderScreen> {
       appBar: AppBar(
         backgroundColor: settings.isPaperSurface ? palette.background : null,
         foregroundColor: settings.isPaperSurface ? palette.text : null,
-        title: Text('Geet ${widget.songId}'),
+        title: Text(s.geetTitle(widget.songId)),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Reading settings',
+            tooltip: s.readingSettingsTooltip,
             icon: const Icon(Icons.text_fields),
             onPressed: () => showReaderSettingsSheet(context),
           ),
           IconButton(
-            tooltip: 'Favorite',
+            tooltip: s.favoriteTooltip,
             icon: const Icon(Icons.favorite_border),
             onPressed: () async {
               final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
@@ -125,7 +127,7 @@ class _SongReaderScreenState extends ConsumerState<SongReaderScreen> {
               ref.invalidate(favoriteSongsProvider);
               if (!mounted) return;
               messenger.showSnackBar(
-                const SnackBar(content: Text('Song favorite updated')));
+                SnackBar(content: Text(s.songFavoriteUpdatedMsg)));
             },
           ),
         ],
@@ -135,7 +137,7 @@ class _SongReaderScreenState extends ConsumerState<SongReaderScreen> {
         error: (Object e, StackTrace _) => Center(child: Text(friendlyErrorMessage(e, fallback: 'Could not load song. Please try again.'))),
         data: (Song? value) {
           if (value == null) {
-            return const Center(child: Text('Song not found.'));
+            return Center(child: Text(s.songNotFoundMsg));
           }
           // Lyric lines are the shared unit for display, pagination, and TTS.
           _lines = value.lyrics.split('\n');
@@ -250,13 +252,15 @@ class _PlaybackBar extends StatelessWidget {
             onPressed: onPlayPause,
             color: fg,
             icon: Icon(isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill, size: 32),
-            tooltip: isPlaying ? 'Pause' : 'Read aloud',
+            tooltip: isPlaying
+                ? ProviderScope.containerOf(context).read(appStringsProvider).pauseBtn
+                : ProviderScope.containerOf(context).read(appStringsProvider).readAloudBtn,
           ),
           IconButton(
             onPressed: onStop,
             color: fg,
             icon: const Icon(Icons.stop_circle_outlined),
-            tooltip: 'Stop',
+            tooltip: ProviderScope.containerOf(context).read(appStringsProvider).stopBtn,
           ),
         ],
       ),

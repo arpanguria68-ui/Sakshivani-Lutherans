@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
 import '../../../data/bible/bible_books.dart';
 import '../../../data/models/bible_verse.dart';
@@ -170,8 +171,9 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
     await ref.read(notificationServiceProvider).requestPermissionIfNeeded();
     if (!mounted) return;
     setState(() => _markedDone = true);
+    final AppStrings s = ref.read(appStringsProvider);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$title recorded in today\'s devotion.')),
+      SnackBar(content: Text(s.chapterRecordedMsg(title))),
     );
   }
 
@@ -193,6 +195,7 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
 
   Future<void> _openVerseActionsSheet() async {
     if (_currentVerses.isEmpty) return;
+    final AppStrings s = ref.read(appStringsProvider);
     final BibleVerse? picked = await showModalBottomSheet<BibleVerse>(
       context: context,
       isScrollControlled: true,
@@ -206,7 +209,7 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
               children: <Widget>[
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-                  child: Text('Save or share a verse', style: Theme.of(ctx).textTheme.titleLarge),
+                  child: Text(s.saveOrShareVerse, style: Theme.of(ctx).textTheme.titleLarge),
                 ),
                 Expanded(
                   child: ListView.builder(
@@ -258,12 +261,12 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
                       if (ctx.mounted) Navigator.of(ctx).pop();
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Verse copied')),
+                          SnackBar(content: Text(s.verseCopiedMsg)),
                         );
                       }
                     },
                     icon: const Icon(Icons.copy),
-                    label: const Text('Copy'),
+                    label: Text(s.copyBtn),
                   ),
                   FilledButton.tonalIcon(
                     onPressed: () async {
@@ -282,7 +285,7 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
                       );
                     },
                     icon: const Icon(Icons.share_outlined),
-                    label: const Text('Status Image'),
+                    label: Text(s.statusImageLabel),
                   ),
                   FilledButton.tonalIcon(
                     onPressed: () async {
@@ -293,12 +296,12 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
                       if (ctx.mounted) Navigator.of(ctx).pop();
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Favorite updated')),
+                          SnackBar(content: Text(s.verseFavoriteUpdatedMsg)),
                         );
                       }
                     },
                     icon: const Icon(Icons.favorite_border),
-                    label: const Text('Favorite'),
+                    label: Text(s.favoriteTooltip),
                   ),
                 ],
               ),
@@ -311,6 +314,7 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final AppStrings s = ref.watch(appStringsProvider);
     final ReaderSettings settings = ref.watch(readerSettingsControllerProvider);
     final ReaderPalette palette =
         ReaderPalette.resolve(settings, Theme.of(context).brightness);
@@ -355,17 +359,17 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Verses (copy, share, favorite)',
+            tooltip: s.versesActionsTooltip,
             icon: const Icon(Icons.bookmark_border),
             onPressed: _openVerseActionsSheet,
           ),
           IconButton(
-            tooltip: 'Reading settings',
+            tooltip: s.readingSettingsTooltip,
             icon: const Icon(Icons.text_fields),
             onPressed: () => showReaderSettingsSheet(context),
           ),
           IconButton(
-            tooltip: _isPlaying ? 'Pause' : 'Read aloud',
+            tooltip: _isPlaying ? s.pauseBtn : s.readAloudBtn,
             icon: Icon(_isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill),
             onPressed: () => _togglePlay(settings),
           ),
@@ -396,6 +400,7 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
         onMarkDone: () => _markChapterDone(title),
         markedDone: _markedDone,
         title: title,
+        s: s,
       ),
     );
   }
@@ -411,6 +416,7 @@ class _ChapterNavBar extends StatelessWidget {
     required this.onMarkDone,
     required this.markedDone,
     required this.title,
+    required this.s,
   });
 
   final bool paper;
@@ -421,6 +427,7 @@ class _ChapterNavBar extends StatelessWidget {
   final VoidCallback onMarkDone;
   final bool markedDone;
   final String title;
+  final AppStrings s;
 
   @override
   Widget build(BuildContext context) {
@@ -437,12 +444,12 @@ class _ChapterNavBar extends StatelessWidget {
         child: Row(
           children: <Widget>[
             IconButton(
-              tooltip: 'Previous chapter',
+              tooltip: s.previousChapterTooltip,
               onPressed: onPrev,
               icon: Icon(Icons.chevron_left, color: fg),
             ),
             IconButton(
-              tooltip: 'Share chapter',
+              tooltip: s.shareChapterTooltip,
               onPressed: onShare,
               icon: Icon(Icons.share_outlined, size: 20, color: fg),
             ),
@@ -456,7 +463,7 @@ class _ChapterNavBar extends StatelessWidget {
                     color: markedDone ? colors.primary : fg,
                   ),
                   label: Text(
-                    markedDone ? 'Read' : 'Mark read',
+                    markedDone ? s.markedReadLabel : s.markReadLabel,
                     style: TextStyle(
                       color: markedDone ? colors.primary : fg,
                       fontWeight: FontWeight.w600,
@@ -466,7 +473,7 @@ class _ChapterNavBar extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Next chapter',
+              tooltip: s.nextChapterTooltip,
               onPressed: onNext,
               icon: Icon(Icons.chevron_right, color: fg),
             ),

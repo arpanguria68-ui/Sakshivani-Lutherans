@@ -150,11 +150,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _deleteVoice() async {
+    final AppStrings s = ref.read(appStringsProvider);
     await ref.read(tinyAsrSttServiceProvider).deleteModel();
     if (mounted) {
       setState(() => _voiceDownloaded = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Offline voice models removed.')),
+        SnackBar(content: Text(s.voiceRemovedMsg)),
       );
     }
   }
@@ -245,23 +246,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     // Anonymous/local-guest data lives only on this device — nothing backs
     // it up, so "Reset" here is genuinely irreversible. Signed-in users have
     // a cloud copy, so the softer message (and no detour to sign-in) is fine.
+    final AppStrings s = ref.read(appStringsProvider);
     if (!signedIn) {
       final String? choice = await showDialog<String>(
         context: context,
         builder: (BuildContext ctx) => AlertDialog(
-          title: const Text('Reset app?'),
-          content: const Text(
-            'You\'re not signed in, so your prayer streak, favorites, and '
-            'reflections exist only on this device. Resetting deletes them '
-            'permanently — there is no cloud backup to recover from.',
-          ),
+          title: Text(s.resetAppDialogTitle),
+          content: Text(s.resetGuestDialogBody),
           actions: <Widget>[
-            TextButton(onPressed: () => Navigator.pop(ctx, 'cancel'), child: const Text('Cancel')),
-            TextButton(onPressed: () => Navigator.pop(ctx, 'sign_in'), child: const Text('Sign in first')),
+            TextButton(onPressed: () => Navigator.pop(ctx, 'cancel'), child: Text(s.cancel)),
+            TextButton(onPressed: () => Navigator.pop(ctx, 'sign_in'), child: Text(s.signInFirstBtn)),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
               onPressed: () => Navigator.pop(ctx, 'reset'),
-              child: const Text('Reset anyway'),
+              child: Text(s.resetAnywayBtn),
             ),
           ],
         ),
@@ -282,15 +280,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Reset app?'),
-        content: const Text(
-          'Signs out and clears reflections, favorites, and progress on '
-          'this device, then shows onboarding again. If you\'re signed in, '
-          'your cloud data is not touched — sign back in to get it back.',
-        ),
+        title: Text(s.resetAppDialogTitle),
+        content: Text(s.resetSignedInDialogBody),
         actions: <Widget>[
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Reset')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s.resetConfirmBtn)),
         ],
       ),
     );
@@ -306,36 +300,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _deleteAccount() async {
     final AuthState auth = ref.read(authControllerProvider);
     final TextEditingController password = TextEditingController();
+    final AppStrings s = ref.read(appStringsProvider);
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Delete account?'),
+        title: Text(s.deleteAccountDialogTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text(
-              'This permanently deletes your reflections, favorites, and '
-              'progress — on this device and in the cloud. This cannot be undone.',
-            ),
+            Text(s.deleteAccountDialogBody),
             if (auth.isAuthenticated) ...<Widget>[
               const SizedBox(height: 12),
               TextField(
                 controller: password,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Password (only if you signed in with email)',
+                decoration: InputDecoration(
+                  labelText: s.deletePasswordHint,
                 ),
               ),
             ],
           ],
         ),
         actions: <Widget>[
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s.cancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete permanently'),
+            child: Text(s.deletePermanentlyBtn),
           ),
         ],
       ),
@@ -353,7 +345,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (!ok) {
       final String? err = ref.read(authControllerProvider).errorMessage;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(err ?? 'Could not delete account.')),
+        SnackBar(content: Text(err ?? s.deleteAccountFailedMsg)),
       );
       return;
     }
@@ -426,20 +418,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('Verse Background', style: Theme.of(context).textTheme.titleLarge),
+                    Text(s.verseBackgroundTitle, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 4),
                     Text(
-                      'The photo behind today\'s verse. Auto rotates through your '
-                      'arranged order like a screensaver; Manual keeps one fixed photo.',
+                      s.verseBackgroundDesc,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 10),
                     SegmentedButton<VerseBackgroundMode>(
-                      segments: const <ButtonSegment<VerseBackgroundMode>>[
+                      segments: <ButtonSegment<VerseBackgroundMode>>[
                         ButtonSegment<VerseBackgroundMode>(
-                            value: VerseBackgroundMode.auto, label: Text('Auto')),
+                            value: VerseBackgroundMode.auto, label: Text(s.modeAuto)),
                         ButtonSegment<VerseBackgroundMode>(
-                            value: VerseBackgroundMode.manual, label: Text('Manual')),
+                            value: VerseBackgroundMode.manual, label: Text(s.modeManual)),
                       ],
                       selected: <VerseBackgroundMode>{bgSettings.mode},
                       onSelectionChanged: (Set<VerseBackgroundMode> value) {
@@ -448,7 +439,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     const SizedBox(height: 14),
                     if (bgSettings.mode == VerseBackgroundMode.auto) ...<Widget>[
-                      Text('Changes every ${bgSettings.rotateHours}h'),
+                      Text(s.changesEveryHours(bgSettings.rotateHours)),
                       Slider(
                         value: bgSettings.rotateHours.toDouble(),
                         min: 1,
@@ -458,7 +449,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         onChanged: (double v) => bgController.setRotateHours(v.round()),
                       ),
                       const SizedBox(height: 6),
-                      Text('Drag to arrange rotation order',
+                      Text(s.dragToReorder,
                           style: Theme.of(context).textTheme.bodySmall),
                       const SizedBox(height: 8),
                       _BackgroundReorderRow(
@@ -479,12 +470,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('Church Courtesy Mode', style: Theme.of(context).textTheme.titleLarge),
+                    Text(s.churchCourtesyTitle, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Enable courtesy prompts'),
-                      subtitle: const Text('Suggest silent/low-volume during worship time.'),
+                      title: Text(s.enableCourtesyPrompts),
+                      subtitle: Text(s.enableCourtesyPromptsSub),
                       value: _churchModeEnabled,
                       onChanged: (bool enabled) async {
                         setState(() {
@@ -494,7 +485,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       },
                     ),
                     const SizedBox(height: 8),
-                    Text('Courtesy volume level ${(100 * _courtesyVolume).round()}%'),
+                    Text(s.courtesyVolumeLevel((100 * _courtesyVolume).round())),
                     Slider(
                       value: _courtesyVolume,
                       onChanged: (double v) {
@@ -513,17 +504,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         OutlinedButton.icon(
                           onPressed: () => courtesy.lowerVolumeForService(),
                           icon: const Icon(Icons.volume_down),
-                          label: const Text('Lower now'),
+                          label: Text(s.lowerNow),
                         ),
                         OutlinedButton.icon(
                           onPressed: () => courtesy.restoreVolume(),
                           icon: const Icon(Icons.volume_up),
-                          label: const Text('Restore'),
+                          label: Text(s.restore),
                         ),
                         OutlinedButton.icon(
                           onPressed: () => courtesy.openDoNotDisturbSettings(),
                           icon: const Icon(Icons.notifications_off),
-                          label: const Text('DND settings'),
+                          label: Text(s.dndSettings),
                         ),
                       ],
                     ),
@@ -535,12 +526,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('Daily Reminder', style: Theme.of(context).textTheme.titleLarge),
+                    Text(s.dailyReminderTitle, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Daily verse & reading reminder'),
-                      subtitle: const Text('A gentle nudge to open the app each day.'),
+                      title: Text(s.dailyReminderToggleTitle),
+                      subtitle: Text(s.dailyReminderToggleSub),
                       value: _reminderEnabled,
                       onChanged: (bool v) async {
                         setState(() => _reminderEnabled = v);
@@ -550,7 +541,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.schedule),
-                      title: const Text('Reminder time'),
+                      title: Text(s.reminderTimeLabel),
                       trailing: Text(_reminderTime.format(context)),
                       enabled: _reminderEnabled,
                       onTap: () async {
@@ -572,27 +563,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('Read-aloud voice (TTS)', style: Theme.of(context).textTheme.titleLarge),
+                    Text(s.ttsTitle, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 4),
                     Text(
-                      'Choose the speech engine. “Auto” uses the best installed '
-                      'engine per language and falls back to Google TTS for '
-                      'languages your default engine can’t speak (e.g. Hindi).',
+                      s.ttsDesc,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 6),
                     RadioListTile<String?>(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Auto (recommended)'),
-                      subtitle: const Text('Best engine per language'),
+                      title: Text(s.ttsAutoTitle),
+                      subtitle: Text(s.ttsAutoSub),
                       value: null,
                       groupValue: _ttsEngine,
                       onChanged: _selectTtsEngine,
                     ),
                     if (_ttsEngines.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: Text('Detecting installed engines…'),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(s.ttsDetecting),
                       )
                     else
                       ..._ttsEngines.map((TtsEngineInfo e) => RadioListTile<String?>(
@@ -601,16 +590,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               children: <Widget>[
                                 Flexible(child: Text(e.label, overflow: TextOverflow.ellipsis)),
                                 if (e.isDefault)
-                                  const Padding(
-                                    padding: EdgeInsets.only(left: 6),
-                                    child: Text('· default', style: TextStyle(fontSize: 12)),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 6),
+                                    child: Text(s.ttsDefaultSuffix, style: const TextStyle(fontSize: 12)),
                                   ),
                               ],
                             ),
                             subtitle: Text(
-                              'Hindi ${e.supportsHindi ? "✓" : "✗"}  ·  '
-                              'English ${e.supportsEnglish ? "✓" : "✗"}  ·  '
-                              '${e.languageCount} languages',
+                              s.ttsEngineSub(e.supportsHindi, e.supportsEnglish, e.languageCount),
                             ),
                             value: e.id,
                             groupValue: _ttsEngine,
@@ -621,8 +608,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          'No installed engine has a Hindi voice. Install it in '
-                          'Settings → General management → Text-to-speech (Google TTS).',
+                          s.ttsNoHindiWarning,
                           style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
                         ),
                       ),
@@ -634,29 +620,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('Offline Voice Search (TinyASR)', style: Theme.of(context).textTheme.titleLarge),
+                    Text(s.offlineVoiceTitle, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 4),
                     Text(
-                      'Apache-2.0 · ~68 MB on-device Hindi & English speech recognition '
-                      'with auto language detection, Silero VAD, and word timestamps. '
-                      'Runs offline on ARM64 phones and x86_64 emulators.',
+                      s.offlineVoiceDesc,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 10),
                     if (_voiceDownloading) ...<Widget>[
                       LinearProgressIndicator(value: _voiceProgress > 0 ? _voiceProgress : null),
                       const SizedBox(height: 6),
-                      Text('Downloading… ${(_voiceProgress * 100).round()}%'),
+                      Text(s.downloadingPct((_voiceProgress * 100).round())),
                     ] else if (_voiceDownloaded)
                       Row(
                         children: <Widget>[
                           const Icon(Icons.check_circle_outline, size: 18),
                           const SizedBox(width: 8),
-                          const Expanded(child: Text('Downloaded & ready offline')),
+                          Expanded(child: Text(s.downloadedReadyOffline)),
                           OutlinedButton.icon(
                             onPressed: _deleteVoice,
                             icon: const Icon(Icons.delete_outline, size: 18),
-                            label: const Text('Remove'),
+                            label: Text(s.removeLabel),
                           ),
                         ],
                       )
@@ -664,13 +648,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       FilledButton.tonalIcon(
                         onPressed: _downloadVoice,
                         icon: const Icon(Icons.download_outlined),
-                        label: const Text('Download TinyASR (~68 MB)'),
+                        label: Text(s.downloadTinyAsrBtn),
                       ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
               _RemoveAdsCard(
+                s: s,
                 adFree: _adFree,
                 pending: _purchasePending,
                 product: ref.watch(purchaseServiceProvider).removeAdsProduct,
@@ -686,21 +671,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('Account', style: Theme.of(context).textTheme.titleLarge),
+                    Text(s.accountTitle, style: Theme.of(context).textTheme.titleLarge),
                     const SizedBox(height: 8),
-                    Text(_authLabel(auth)),
+                    Text(_authLabel(auth, s)),
                     const SizedBox(height: 8),
                     if (!auth.isAuthenticated)
                       FilledButton.icon(
                         onPressed: () => context.push('/auth'),
                         icon: const Icon(Icons.login),
-                        label: const Text('Sign in for sync'),
+                        label: Text(s.signInForSync),
                       )
                     else
                       OutlinedButton.icon(
                         onPressed: () => ref.read(authControllerProvider.notifier).signOut(),
                         icon: const Icon(Icons.logout),
-                        label: const Text('Sign out'),
+                        label: Text(s.signOut),
                       ),
                     if (_deadLetterCount > 0) ...<Widget>[
                       const SizedBox(height: 12),
@@ -714,13 +699,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              '$_deadLetterCount item(s) waiting to sync',
+                              s.waitingToSync(_deadLetterCount),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ),
                           OutlinedButton(
                             onPressed: _retryingDeadLetter ? null : _retryFailedSyncs,
-                            child: Text(_retryingDeadLetter ? 'Retrying...' : 'Retry failed syncs'),
+                            child: Text(_retryingDeadLetter ? s.retryingLabel : s.retryFailedSyncs),
                           ),
                         ],
                       ),
@@ -728,21 +713,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const SizedBox(height: 16),
                     const Divider(),
                     const SizedBox(height: 8),
-                    Text('Legal', style: Theme.of(context).textTheme.titleMedium),
+                    Text(s.legalTitle, style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.privacy_tip_outlined),
-                      title: const Text('Privacy policy'),
-                      subtitle: const Text('EN / हिंदी · US · EU · India data rights'),
+                      title: Text(s.privacyPolicyTitle),
+                      subtitle: Text(s.legalSubPrivacy),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: _openPrivacyPolicy,
                     ),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.gavel_outlined),
-                      title: const Text('Terms & Conditions'),
-                      subtitle: const Text('EN / हिंदी · App use & regional terms'),
+                      title: Text(s.termsTitle),
+                      subtitle: Text(s.legalSubTerms),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: _openTerms,
                     ),
@@ -750,19 +735,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       contentPadding: EdgeInsets.zero,
                       dense: true,
                       leading: const Icon(Icons.open_in_new, size: 20),
-                      title: const Text('Open website'),
-                      subtitle: const Text('Privacy & terms on GitHub Pages'),
+                      title: Text(s.openWebsiteTitle),
+                      subtitle: Text(s.openWebsiteSub),
                       onTap: () async {
                         final Uri uri = Uri.parse(AppConstants.siteBaseUrl);
                         await launchUrl(uri, mode: LaunchMode.externalApplication);
                       },
                     ),
                     const SizedBox(height: 8),
-                    Text('Danger zone', style: Theme.of(context).textTheme.titleMedium),
+                    Text(s.dangerZoneTitle, style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 4),
                     Text(
-                      'Reset clears this device only. Delete removes your account '
-                      'and all data everywhere — permanently.',
+                      s.dangerZoneDesc,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 10),
@@ -773,7 +757,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         OutlinedButton.icon(
                           onPressed: _resetApp,
                           icon: const Icon(Icons.restart_alt),
-                          label: const Text('Reset app'),
+                          label: Text(s.resetAppBtn),
                         ),
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
@@ -782,7 +766,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           onPressed: _deleteAccount,
                           icon: const Icon(Icons.delete_forever),
-                          label: const Text('Delete account'),
+                          label: Text(s.deleteAccountBtn),
                         ),
                       ],
                     ),
@@ -796,24 +780,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  String _authLabel(AuthState state) {
+  String _authLabel(AuthState state, AppStrings s) {
     switch (state.status) {
       case AuthStatus.authenticated:
-        return 'Signed in as ${state.user?.email ?? state.user?.uid ?? ''}';
+        return s.authSignedInAs(state.user?.email ?? state.user?.uid ?? '');
       case AuthStatus.anonymous:
-        return 'Anonymous user (cloud temporary)';
+        return s.authAnonymous;
       case AuthStatus.localGuest:
-        return 'Local guest mode (offline first)';
+        return s.authLocalGuest;
       case AuthStatus.loading:
-        return 'Loading account...';
+        return s.authLoading;
       case AuthStatus.error:
-        return state.errorMessage ?? 'Authentication error';
+        return state.errorMessage ?? s.authErrorFallback;
     }
   }
 }
 
 class _RemoveAdsCard extends StatelessWidget {
   const _RemoveAdsCard({
+    required this.s,
     required this.adFree,
     required this.pending,
     required this.product,
@@ -822,6 +807,7 @@ class _RemoveAdsCard extends StatelessWidget {
     required this.onOpenDetails,
   });
 
+  final AppStrings s;
   final bool adFree;
   final bool pending;
   final ProductDetails? product;
@@ -835,15 +821,12 @@ class _RemoveAdsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('Remove Ads / Supporter', style: Theme.of(context).textTheme.titleLarge),
+          Text(s.supporterCardTitle, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           if (adFree)
-            const Text('Ads are off on this device and you can hide the share-card footer. Thank you for supporting Sakshi Vani!')
+            Text(s.supporterActiveMsg)
           else ...<Widget>[
-            const Text(
-              'Turn off banner and quiz-completion ads, unlock the option to '
-              'remove the share-card footer, and support Sakshi Vani.',
-            ),
+            Text(s.supporterPitch),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -853,17 +836,17 @@ class _RemoveAdsCard extends StatelessWidget {
                   onPressed: pending || product == null ? null : onBuy,
                   icon: const Icon(Icons.favorite_outline),
                   label: Text(product == null
-                      ? 'Loading…'
-                      : 'Remove Ads (${product!.price})'),
+                      ? s.loadingLabel
+                      : s.removeAdsPriceBtn(product!.price)),
                 ),
                 OutlinedButton.icon(
                   onPressed: pending ? null : onRestore,
                   icon: const Icon(Icons.restore),
-                  label: const Text('Restore purchases'),
+                  label: Text(s.restorePurchasesBtn),
                 ),
                 TextButton(
                   onPressed: onOpenDetails,
-                  child: const Text('Details & legal'),
+                  child: Text(s.detailsAndLegalBtn),
                 ),
               ],
             ),
@@ -889,8 +872,9 @@ class _BackgroundReorderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double scaledLabelHeight = MediaQuery.textScalerOf(context).scale(18) * 1.4;
     return SizedBox(
-      height: 96,
+      height: 64 + 4 + scaledLabelHeight + 8,
       child: ReorderableListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: order.length,

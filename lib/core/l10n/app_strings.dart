@@ -183,11 +183,138 @@ class AppStrings {
   String get dailyReminderTitle => _t('दैनिक अनुस्मारक', 'Daily Reminder');
   String get offlineVoiceTitle => _t('ऑफ़लाइन ध्वनि खोज (TinyASR)', 'Offline Voice Search (TinyASR)');
   String get accountTitle => _t('खाता', 'Account');
+  String get verseBackgroundTitle => _t('वचन पृष्ठभूमि', 'Verse Background');
+  String get verseBackgroundDesc => _t(
+      'आज के वचन के पीछे का चित्र। ऑटो आपके क्रम में चित्र बदलता है; मैन्युअल एक चित्र स्थिर रखता है।',
+      "The photo behind today's verse. Auto rotates through your arranged order like a screensaver; Manual keeps one fixed photo.");
+  String get modeAuto => _t('ऑटो', 'Auto');
+  String get modeManual => _t('मैन्युअल', 'Manual');
+  String changesEveryHours(int h) => _t('हर $h घंटे में बदलें', 'Changes every ${h}h');
+  String get dragToReorder => _t('क्रम बदलने के लिए खींचें', 'Drag to arrange rotation order');
+  String get churchCourtesyTitle => _t('चर्च शिष्टाचार मोड', 'Church Courtesy Mode');
+  String get enableCourtesyPrompts => _t('शिष्टाचार सूचनाएँ चालू करें', 'Enable courtesy prompts');
+  String get enableCourtesyPromptsSub => _t('आराधना के समय मौन या कम आवाज़ का सुझाव दें।', 'Suggest silent/low-volume during worship time.');
+  String courtesyVolumeLevel(int pct) => _t('शिष्टाचार आवाज़ स्तर $pct%', 'Courtesy volume level $pct%');
+  String get lowerNow => _t('अभी कम करें', 'Lower now');
+  String get restore => _t('पुनर्स्थापित करें', 'Restore');
+  String get dndSettings => _t('DND सेटिंग्स', 'DND settings');
+  String get dailyReminderToggleTitle => _t('दैनिक वचन व पठन अनुस्मारक', 'Daily verse & reading reminder');
+  String get dailyReminderToggleSub => _t('प्रतिदिन ऐप खोलने का सौम्य संदेश।', 'A gentle nudge to open the app each day.');
+  String get reminderTimeLabel => _t('अनुस्मारक समय', 'Reminder time');
+  String get ttsTitle => _t('वाचन आवाज़ (TTS)', 'Read-aloud voice (TTS)');
+  String get ttsDesc => _t(
+      'आवाज़ इंजन चुनें। “ऑटो” प्रत्येक भाषा के लिए सर्वश्रेष्ठ इंजन चुनता है और हिंदी के लिए Google TTS का उपयोग करता है।',
+      'Choose the speech engine. “Auto” uses the best installed engine per language and falls back to Google TTS for languages your default engine can’t speak (e.g. Hindi).');
+  String get ttsAutoTitle => _t('ऑटो (अनुशंसित)', 'Auto (recommended)');
+  String get ttsAutoSub => _t('प्रत्येक भाषा के लिए सर्वश्रेष्ठ इंजन', 'Best engine per language');
+  String get ttsDetecting => _t('स्थापित इंजन खोजे जा रहे हैं…', 'Detecting installed engines…');
+  String get ttsNoHindiWarning => _t(
+      'किसी भी स्थापित इंजन में हिंदी आवाज़ नहीं है। सेटिंग्स → Text-to-speech (Google TTS) से जोड़ें।',
+      'No installed engine has a Hindi voice. Install it in Settings → General management → Text-to-speech (Google TTS).');
+  String get ttsDefaultSuffix => _t('· डिफ़ॉल्ट', '· default');
+  String ttsEngineSub(bool hi, bool en, int count) => _t(
+      'हिंदी ${hi ? "✓" : "✗"}  ·  अंग्रेज़ी ${en ? "✓" : "✗"}  ·  $count भाषाएँ',
+      'Hindi ${hi ? "✓" : "✗"}  ·  English ${en ? "✓" : "✗"}  ·  $count languages');
+  String get offlineVoiceDesc => _t(
+      'Apache-2.0 · ~68 MB ऑफ़लाइन हिंदी व अंग्रेज़ी ध्वनि पहचान, ऑटो भाषा पहचान, Silero VAD और शब्द समय-चिह्न के साथ।',
+      'Apache-2.0 · ~68 MB on-device Hindi & English speech recognition with auto language detection, Silero VAD, and word timestamps. Runs offline on ARM64 phones and x86_64 emulators.');
+  String downloadingPct(int pct) => _t('डाउनलोड हो रहा है… $pct%', 'Downloading… $pct%');
+  String get downloadedReadyOffline => _t('डाउनलोड पूर्ण · ऑफ़लाइन तैयार', 'Downloaded & ready offline');
+  String get removeLabel => _t('हटाएँ', 'Remove');
+  String get downloadTinyAsrBtn => _t('TinyASR डाउनलोड करें (~68 MB)', 'Download TinyASR (~68 MB)');
+  String get voiceRemovedMsg => _t('ऑफ़लाइन ध्वनि मॉडल हटाए गए।', 'Offline voice models removed.');
+  String get signInForSync => _t('सिंक के लिए साइन इन करें', 'Sign in for sync');
+  String get signOut => _t('साइन आउट', 'Sign out');
+  String waitingToSync(int n) => _t('$n आइटम सिंक की प्रतीक्षा में', '$n item(s) waiting to sync');
+  String get retryingLabel => _t('पुनः प्रयास…', 'Retrying...');
+  String get retryFailedSyncs => _t('असफल सिंक पुनः प्रयास करें', 'Retry failed syncs');
+  String get failedSyncsRetriedMsg => _t('असफल सिंक पुनः कतार में रखे गए।', 'Failed sync items queued and retried.');
+  String failedSyncsStillFailedMsg(int n) =>
+      _t('$n आइटम अभी भी असफल हैं। वे सुरक्षित रखे गए हैं।', '$n item(s) still failed. We will keep them safe.');
+  String get retrySyncErrorMsg => _t('अभी सिंक पुनः प्रयास नहीं हो सका।', 'Could not retry sync items right now.');
+  String get legalTitle => _t('कानूनी जानकारी', 'Legal');
+  String get privacyPolicyTitle => _t('गोपनीयता नीति', 'Privacy policy');
+  String get legalSubPrivacy => _t('हिंदी / EN · भारत, EU व US डेटा अधिकार', 'EN / हिंदी · US · EU · India data rights');
+  String get termsTitle => _t('नियम व शर्तें', 'Terms & Conditions');
+  String get legalSubTerms => _t('हिंदी / EN · ऐप उपयोग व क्षेत्रीय नियम', 'EN / हिंदी · App use & regional terms');
+  String get openWebsiteTitle => _t('वेबसाइट खोलें', 'Open website');
+  String get openWebsiteSub => _t('GitHub Pages पर गोपनीयता व नियम', 'Privacy & terms on GitHub Pages');
+  String get dangerZoneTitle => _t('सावधानी क्षेत्र', 'Danger zone');
+  String get dangerZoneDesc => _t(
+      'रीसेट केवल इस फ़ोन का डेटा हटाता है। खाता हटाना आपके खाते और सारा डेटा स्थायी रूप से हटा देता है।',
+      'Reset clears this device only. Delete removes your account and all data everywhere — permanently.');
+  String get resetAppBtn => _t('ऐप रीसेट करें', 'Reset app');
+  String get deleteAccountBtn => _t('खाता हटाएँ', 'Delete account');
+  String get resetAppDialogTitle => _t('ऐप रीसेट करें?', 'Reset app?');
+  String get resetGuestDialogBody => _t(
+      'आप साइन इन नहीं हैं, इसलिए आपकी प्रार्थना लय, पसंदीदा और चिंतन केवल इस फ़ोन पर हैं। रीसेट करने से वे स्थायी रूप से हट जाएँगे।',
+      "You're not signed in, so your prayer streak, favorites, and reflections exist only on this device. Resetting deletes them permanently — there is no cloud backup to recover from.");
+  String get resetSignedInDialogBody => _t(
+      'साइन आउट होकर इस फ़ोन के चिंतन, पसंदीदा और प्रगति साफ़ करता है। साइन इन करने पर क्लाउड डेटा सुरक्षित रहेगा।',
+      "Signs out and clears reflections, favorites, and progress on this device, then shows onboarding again. If you're signed in, your cloud data is not touched — sign back in to get it back.");
+  String get signInFirstBtn => _t('पहले साइन इन करें', 'Sign in first');
+  String get resetAnywayBtn => _t('फिर भी रीसेट करें', 'Reset anyway');
+  String get resetConfirmBtn => _t('रीसेट करें', 'Reset');
+  String get deleteAccountDialogTitle => _t('खाता हटाएँ?', 'Delete account?');
+  String get deleteAccountDialogBody => _t(
+      'यह आपके चिंतन, पसंदीदा और प्रगति को इस फ़ोन और क्लाउड दोनों से स्थायी रूप से हटा देगा। इसे वापस नहीं किया जा सकता।',
+      'This permanently deletes your reflections, favorites, and progress — on this device and in the cloud. This cannot be undone.');
+  String get deletePasswordHint => _t('पासवर्ड (केवल ईमेल साइन-इन होने पर)', 'Password (only if you signed in with email)');
+  String get deletePermanentlyBtn => _t('स्थायी रूप से हटाएँ', 'Delete permanently');
+  String get deleteAccountFailedMsg => _t('खाता हटाया नहीं जा सका।', 'Could not delete account.');
+  String authSignedInAs(String who) => _t('$who के रूप में साइन इन', 'Signed in as $who');
+  String get authAnonymous => _t('अनाम उपयोगकर्ता (अस्थायी क्लाउड)', 'Anonymous user (cloud temporary)');
+  String get authLocalGuest => _t('स्थानीय अतिथि मोड (ऑफ़लाइन प्रथम)', 'Local guest mode (offline first)');
+  String get authLoading => _t('खाता लोड हो रहा है…', 'Loading account...');
+  String get authErrorFallback => _t('प्रमाणीकरण त्रुटि', 'Authentication error');
+  String get supporterCardTitle => _t('विज्ञापन हटाएँ / समर्थक', 'Remove Ads / Supporter');
+  String get supporterActiveMsg => _t(
+      'इस फ़ोन पर विज्ञापन बंद हैं और आप शेयर कार्ड फ़ुटर छिपा सकते हैं। साक्षी वाणी का समर्थन करने के लिए धन्यवाद!',
+      'Ads are off on this device and you can hide the share-card footer. Thank you for supporting Sakshi Vani!');
+  String get supporterPitch => _t(
+      'बैनर व क्विज़ विज्ञापन बंद करें, शेयर कार्ड फ़ुटर हटाने का विकल्प पाएँ, और साक्षी वाणी का समर्थन करें।',
+      'Turn off banner and quiz-completion ads, unlock the option to remove the share-card footer, and support Sakshi Vani.');
+  String get loadingLabel => _t('लोड हो रहा है…', 'Loading…');
+  String removeAdsPriceBtn(String price) => _t('विज्ञापन हटाएँ ($price)', 'Remove Ads ($price)');
+  String get restorePurchasesBtn => _t('खरीदारी पुनर्स्थापित करें', 'Restore purchases');
+  String get detailsAndLegalBtn => _t('विवरण व नियम', 'Details & legal');
 
   // ── Bible / Songs / Catechism / Search / Planner / Favorites chrome ──────
   String get bibleReaderHeading => _t('बाइबल पठन', 'Bible Reader');
   String get bibleReaderSubtitle => _t('ऑफ़लाइन हिंदी + अंग्रेज़ी पठन', 'Offline Hindi + English with share support');
+  String get continueReading => _t('पठन जारी रखें', 'Continue reading');
+  String get recentLabel => _t('हाल के', 'Recent');
+  String get noMatchingVerses => _t('कोई मेल खाने वाला वचन नहीं मिला।', 'No matching verses found.');
+  String get verseCopiedMsg => _t('वचन कॉपी किया गया', 'Verse copied');
+  String get verseFavoriteUpdatedMsg => _t('वचन पसंदीदा अपडेट हुआ', 'Verse favorite updated');
+  String get downloadingBibleOnce => _t('बाइबल डेटा डाउनलोड हो रहा है (एक बार, ~40 MB)…', 'Downloading Bible data (one-time, ~40 MB)…');
+  String get loadingBible => _t('बाइबल लोड हो रही है…', 'Loading Bible…');
+  String get retryDownloadBtn => _t('पुनः डाउनलोड करें', 'Retry download');
+  String get bookLabel => _t('पुस्तक', 'Book');
+  String get chapterLabel => _t('अध्याय', 'Chapter');
+  String get openReaderBtn => _t('रीडर खोलें', 'Open reader');
+  String get readAloudBtn => _t('पढ़कर सुनाएँ', 'Read aloud');
+  String get pauseBtn => _t('रोकें', 'Pause');
+  String get copyBtn => _t('कॉपी', 'Copy');
+  String get shareBtn => _t('साझा करें', 'Share');
+  String get readingSettingsTooltip => _t('पठन सेटिंग्स', 'Reading settings');
+  String get versesActionsTooltip => _t('वचन (कॉपी, साझा, पसंदीदा)', 'Verses (copy, share, favorite)');
+  String chapterRecordedMsg(String title) =>
+      _t('$title आज की आराधना में दर्ज हुआ।', "$title recorded in today's devotion.");
   String get songsSubtitle => _t('शीर्षक, पंक्ति या रोमन हिंदी से खोजें', 'Smart search — title, lyric, or romanised Hindi');
+  String get songsSearchHint => _t('गीत खोजें… (जैसे yeeshu, prabhu, आराधना)', 'Search songs… (e.g. yeeshu, prabhu, आराधना)');
+  String get voiceSearchSongsTooltip => _t('बोलकर गीत खोजें', 'Voice search songs');
+  String get noSongsAvailable => _t('कोई गीत उपलब्ध नहीं है।', 'No songs available.');
+  String noSongMatches(String q) => _t(
+      '“$q” के लिए कोई गीत नहीं मिला।\nकोई अन्य शब्द या वर्तनी आज़माएँ।',
+      'No matches for “$q”.\nTry a different word or spelling.');
+  String geetTitle(int id) => _t('गीत $id', 'Geet $id');
+  String get songFavoriteUpdatedMsg => _t('गीत पसंदीदा अपडेट हुआ', 'Song favorite updated');
+  String get songNotFoundMsg => _t('गीत नहीं मिला।', 'Song not found.');
+  String get savedHymnLabel => _t('सहेजा गया गीत', 'Saved hymn');
+  String get savedVerseLabel => _t('सहेजा गया वचन', 'Saved verse');
+  String get shareAsImageTooltip => _t('छवि के रूप में साझा करें', 'Share as image');
+  String get removeFavoriteTooltip => _t('पसंदीदा हटाएँ', 'Remove favorite');
   String get catechismSearchHint => _t('धर्मशिक्षा खोजें…', 'Search catechism…');
   String get catechismSubtitle =>
       _t('लूथर की छोटी धर्मशिक्षा · संक्षिप्त झलक के लिए टैप करें',
@@ -223,4 +350,12 @@ class AppStrings {
   String get completeLabel => _t('पूर्ण', 'Complete');
   String daysToGo(int n) => isHi ? '$n दिन शेष' : '$n ${n == 1 ? 'day' : 'days'} to go';
   String get todaysReadingDone => _t('आज का पठन पूर्ण हो गया।', "Today's reading is complete.");
+  String get stopBtn => _t('बंद करें', 'Stop');
+  String get saveOrShareVerse => _t('वचन सहेजें या साझा करें', 'Save or share a verse');
+  String get statusImageLabel => _t('स्टेटस छवि', 'Status Image');
+  String get previousChapterTooltip => _t('पिछला अध्याय', 'Previous chapter');
+  String get nextChapterTooltip => _t('अगला अध्याय', 'Next chapter');
+  String get shareChapterTooltip => _t('अध्याय साझा करें', 'Share chapter');
+  String get markReadLabel => _t('पढ़ा हुआ चिह्नित करें', 'Mark read');
+  String get markedReadLabel => _t('पढ़ा गया', 'Read');
 }
