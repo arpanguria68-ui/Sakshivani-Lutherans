@@ -1,0 +1,27 @@
+{
+  "name": "Nuri",
+  "ground": 0.94,
+  "anchors": {
+    "cx": 0.5,
+    "top": 0.3008,
+    "left": 0.2695,
+    "right": 0.7354
+  },
+  "shadow": {
+    "w": 0.3633
+  },
+  "colours": {
+    "body": "#c7b4a0",
+    "ink": "#37291b",
+    "accent": "#FFC93C",
+    "confetti": [
+      "#c7b4a0",
+      "#FFC93C",
+      "#4CC9F0",
+      "#7BD88F",
+      "#FF4F7B",
+      "#FFFFFF"
+    ]
+  },
+  "ext": "webp"
+}

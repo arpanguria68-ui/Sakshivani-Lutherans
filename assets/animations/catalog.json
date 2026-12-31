@@ -1,0 +1,588 @@
+{
+  "assets": [
+    {
+      "file": "awassi_sheep.riv",
+      "projectId": "8-bVBqDGs8KV",
+      "artboard": "Artboard",
+      "stateMachine": "MascotSM",
+      "inputs": [
+        "greet",
+        "celebrate",
+        "nod",
+        "curious",
+        "resting",
+        "singing",
+        "empathy",
+        "emotion"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/8-bVBqDGs8KV"
+    },
+    {
+      "file": "morning_lantern.riv",
+      "projectId": "cCuDweF1zjNQ",
+      "artboard": "Artboard",
+      "stateMachine": "LanternSM",
+      "inputs": [
+        "devotionDone"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/cCuDweF1zjNQ"
+    },
+    {
+      "file": "bookmark_stamp.riv",
+      "projectId": "uLYT6qcV_eBd",
+      "artboard": "Artboard",
+      "stateMachine": "StampSM",
+      "inputs": [
+        "press"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/uLYT6qcV_eBd"
+    },
+    {
+      "file": "sheep_pasture.riv",
+      "projectId": "INcq4XFt3jU2",
+      "artboard": "Artboard",
+      "stateMachine": "PastureSM",
+      "inputs": [
+        "sundayChurchLit",
+        "lanternLit",
+        "resting",
+        "cheer"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/INcq4XFt3jU2"
+    },
+    {
+      "file": "sunday_bell.riv",
+      "projectId": "_THdhE_IlM9S",
+      "artboard": "Artboard",
+      "stateMachine": "BellSM",
+      "inputs": [
+        "ringBell"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/_THdhE_IlM9S"
+    },
+    {
+      "file": "grace_spark.riv",
+      "projectId": "Dmy0bsevZWdl",
+      "artboard": "Artboard",
+      "stateMachine": "SparkSM",
+      "inputs": [
+        "earn"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/Dmy0bsevZWdl"
+    },
+    {
+      "file": "dove_blessing.riv",
+      "projectId": "FsYV6boIypnY",
+      "artboard": "Artboard",
+      "stateMachine": "DoveSM",
+      "inputs": [
+        "fly"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/FsYV6boIypnY"
+    },
+    {
+      "file": "bible_book_open.riv",
+      "projectId": "ia_RyckfZKke",
+      "artboard": "Artboard",
+      "stateMachine": "BibleSM",
+      "inputs": [
+        "flip"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/ia_RyckfZKke"
+    },
+    {
+      "file": "hymn_notes_wave.riv",
+      "projectId": "sVitIK1YrYLo",
+      "artboard": "Artboard",
+      "stateMachine": "HymnSM",
+      "inputs": [
+        "isPlaying"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/sVitIK1YrYLo"
+    },
+    {
+      "file": "voice_listening_wave.riv",
+      "projectId": "3zQpx1oESa6U",
+      "artboard": "Artboard",
+      "stateMachine": "VoiceSM",
+      "inputs": [
+        "listening"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/3zQpx1oESa6U"
+    },
+    {
+      "file": "prayer_hands_glow.riv",
+      "projectId": "RxTkC2w0uMa8",
+      "artboard": "Artboard",
+      "stateMachine": "PrayerSM",
+      "inputs": [
+        "done"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/RxTkC2w0uMa8"
+    },
+    {
+      "file": "path_node_badge.riv",
+      "projectId": "ljxE7B_moUJs",
+      "artboard": "Artboard",
+      "stateMachine": "NodeSM",
+      "inputs": [
+        "state"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/ljxE7B_moUJs"
+    },
+    {
+      "file": "grace_day_shield.riv",
+      "projectId": "yXLB58Sbpwbo",
+      "artboard": "Artboard",
+      "stateMachine": "ShieldSM",
+      "inputs": [
+        "activate"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/yXLB58Sbpwbo"
+    },
+    {
+      "file": "tamagotchi_feed_treat.riv",
+      "projectId": "OlyjpPt1Y_i-",
+      "artboard": "Artboard",
+      "stateMachine": "FeedSM",
+      "inputs": [
+        "feed"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/OlyjpPt1Y_i-"
+    },
+    {
+      "file": "tamagotchi_heart_love.riv",
+      "projectId": "fOUYsMQBWyQL",
+      "artboard": "Artboard",
+      "stateMachine": "LoveSM",
+      "inputs": [
+        "pet"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/fOUYsMQBWyQL"
+    },
+    {
+      "file": "tamagotchi_sheep_actions.riv",
+      "projectId": "jIviBujXBIEb",
+      "artboard": "Artboard",
+      "stateMachine": "TamagotchiSM",
+      "inputs": [
+        "feed",
+        "pet",
+        "sing",
+        "pray",
+        "sleep"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/jIviBujXBIEb"
+    },
+    {
+      "file": "study_plan_lantern_badge.riv",
+      "projectId": "Cl3NCgra2umf",
+      "artboard": "Artboard",
+      "stateMachine": "StudyPlanSM",
+      "inputs": [
+        "completeDay"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/Cl3NCgra2umf"
+    },
+    {
+      "file": "duolingo_unit_chest.riv",
+      "projectId": "C3pXeN8K76Th",
+      "artboard": "Artboard",
+      "stateMachine": "ChestSM",
+      "inputs": [
+        "open"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/C3pXeN8K76Th"
+    },
+    {
+      "file": "duolingo_puck_complete.riv",
+      "projectId": "4BtdcNrmAsj2",
+      "artboard": "Artboard",
+      "stateMachine": "PuckCompleteSM",
+      "inputs": [
+        "tap"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/4BtdcNrmAsj2"
+    },
+    {
+      "file": "duolingo_puck_active.riv",
+      "projectId": "HI-oaRPzwBbF",
+      "artboard": "Artboard",
+      "stateMachine": "PuckActiveSM",
+      "inputs": [
+        "start"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/HI-oaRPzwBbF"
+    },
+    {
+      "file": "duolingo_treasure_chest_3d.riv",
+      "projectId": "76DBWOGHR4-R",
+      "artboard": "Artboard",
+      "stateMachine": "TreasureChest3DSM",
+      "inputs": [
+        "open"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/76DBWOGHR4-R"
+    },
+    {
+      "file": "duolingo_unit_trophy_chalice.riv",
+      "projectId": "5stKF6Yw7KeZ",
+      "artboard": "Artboard",
+      "stateMachine": "UnitTrophySM",
+      "inputs": [
+        "crownShine"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/5stKF6Yw7KeZ"
+    },
+    {
+      "file": "duolingo_mascot_pedestal.riv",
+      "projectId": "8VSgCpqpAYKB",
+      "artboard": "Artboard",
+      "stateMachine": "MascotPedestalSM",
+      "inputs": [
+        "cheer"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/8VSgCpqpAYKB"
+    },
+    {
+      "file": "duolingo_streak_flame_hud.riv",
+      "projectId": "4EyzD_gYto6B",
+      "artboard": "Artboard",
+      "stateMachine": "StreakFlameSM",
+      "inputs": [
+        "active"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/4EyzD_gYto6B"
+    },
+    {
+      "file": "duolingo_jyoti_gem_hud.riv",
+      "projectId": "lJEck425JT9R",
+      "artboard": "Artboard",
+      "stateMachine": "JyotiGemSM",
+      "inputs": [
+        "pulse"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/lJEck425JT9R"
+    },
+    {
+      "file": "duolingo_callout_banner.riv",
+      "projectId": "NvdFXJYv7Vb0",
+      "artboard": "Artboard",
+      "stateMachine": "CalloutBannerSM",
+      "inputs": [
+        "open"
+      ],
+      "editorUrl": "http://127.0.0.1:56008/editor/NvdFXJYv7Vb0"
+    },
+    {
+      "file": "church_steeple_glow.riv",
+      "projectId": "L2dzq68hqei6",
+      "artboard": "Artboard",
+      "stateMachine": "ChurchSM",
+      "inputs": [
+        "sundayActive"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/L2dzq68hqei6"
+    },
+    {
+      "file": "catechism_seal_wax.riv",
+      "projectId": "BjSSEklgqCGz",
+      "artboard": "Artboard",
+      "stateMachine": "CatechismSealSM",
+      "inputs": [
+        "stamp"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/BjSSEklgqCGz"
+    },
+    {
+      "file": "quiz_crown_burst.riv",
+      "projectId": "sUA8g0wiwFYb",
+      "artboard": "Artboard",
+      "stateMachine": "QuizCrownSM",
+      "inputs": [
+        "win"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/sUA8g0wiwFYb"
+    },
+    {
+      "file": "whatsapp_share_card_fx.riv",
+      "projectId": "qETqFDutsKS0",
+      "artboard": "Artboard",
+      "stateMachine": "ShareCardSM",
+      "inputs": [
+        "export"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/qETqFDutsKS0"
+    },
+    {
+      "file": "audio_equalizer_bars.riv",
+      "projectId": "O6StLyvjDKb1",
+      "artboard": "Artboard",
+      "stateMachine": "EqBarsSM",
+      "inputs": [
+        "playing"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/O6StLyvjDKb1"
+    },
+    {
+      "file": "journal_quill_write.riv",
+      "projectId": "16MbOKT-vIVZ",
+      "artboard": "Artboard",
+      "stateMachine": "JournalQuillSM",
+      "inputs": [
+        "writing"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/16MbOKT-vIVZ"
+    },
+    {
+      "file": "offline_cloud_safe.riv",
+      "projectId": "ZFcBytpxPPWn",
+      "artboard": "Artboard",
+      "stateMachine": "OfflineSafeSM",
+      "inputs": [
+        "synced"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/ZFcBytpxPPWn"
+    },
+    {
+      "file": "candle_evening_vespers.riv",
+      "projectId": "f_QUuAYZW2zL",
+      "artboard": "Artboard",
+      "stateMachine": "CandleSM",
+      "inputs": [
+        "lit"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/f_QUuAYZW2zL"
+    },
+    {
+      "file": "streak_compass_rose.riv",
+      "projectId": "4nvUeFRTxgno",
+      "artboard": "Artboard",
+      "stateMachine": "CompassSM",
+      "inputs": [
+        "active"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/4nvUeFRTxgno"
+    },
+    {
+      "file": "supporter_heart_cross.riv",
+      "projectId": "JtYg2misJ1dJ",
+      "artboard": "Artboard",
+      "stateMachine": "SupporterSM",
+      "inputs": [
+        "thankYou"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/JtYg2misJ1dJ"
+    },
+    {
+      "file": "duo_gem_fly_burst.riv",
+      "projectId": "FMGN_PmPKWXS",
+      "artboard": "Artboard",
+      "stateMachine": "GemFlySM",
+      "inputs": [
+        "collect"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/FMGN_PmPKWXS"
+    },
+    {
+      "file": "duo_chest_open_rays.riv",
+      "projectId": "FvkcrG9Gm6cf",
+      "artboard": "Artboard",
+      "stateMachine": "ChestOpenSM",
+      "inputs": [
+        "open"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/FvkcrG9Gm6cf"
+    },
+    {
+      "file": "duo_unit_banner_shimmer.riv",
+      "projectId": "1tuOtA6v1wfo",
+      "artboard": "Artboard",
+      "stateMachine": "BannerShimmerSM",
+      "inputs": [],
+      "editorUrl": "http://127.0.0.1:18420/editor/1tuOtA6v1wfo"
+    },
+    {
+      "file": "duo_lesson_ring_progress.riv",
+      "projectId": "58uZO2Lynnt1",
+      "artboard": "Artboard",
+      "stateMachine": "RingProgressSM",
+      "inputs": [],
+      "editorUrl": "http://127.0.0.1:18420/editor/58uZO2Lynnt1"
+    },
+    {
+      "file": "duo_trophy_confetti_burst.riv",
+      "projectId": "bOknPRoWgQ1X",
+      "artboard": "Artboard",
+      "stateMachine": "TrophyBurstSM",
+      "inputs": [],
+      "editorUrl": "http://127.0.0.1:18420/editor/bOknPRoWgQ1X"
+    },
+    {
+      "file": "duo_locked_nudge_shake.riv",
+      "projectId": "JWAy3-hMj_ry",
+      "artboard": "Artboard",
+      "stateMachine": "LockedShakeSM",
+      "inputs": [
+        "tapLocked"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/JWAy3-hMj_ry"
+    },
+    {
+      "file": "duo_mascot_cheer_burst.riv",
+      "projectId": "eIyPyJYN5HLo",
+      "artboard": "Artboard",
+      "stateMachine": "CheerBurstSM",
+      "inputs": [],
+      "editorUrl": "http://127.0.0.1:18420/editor/eIyPyJYN5HLo"
+    },
+    {
+      "file": "duo_streak_fire_upgrade.riv",
+      "projectId": "Ugc53gUIgnLo",
+      "artboard": "Artboard",
+      "stateMachine": "StreakFireSM",
+      "inputs": [],
+      "editorUrl": "http://127.0.0.1:18420/editor/Ugc53gUIgnLo"
+    },
+    {
+      "file": "nuri_duo_detailed_rig.riv",
+      "projectId": "XdPDsOFF7yTS",
+      "artboard": "Artboard",
+      "stateMachine": "NuriDetailSM",
+      "inputs": [
+        "celebrate",
+        "greet",
+        "thinking",
+        "resting",
+        "eat",
+        "pet",
+        "oops",
+        "singing",
+        "praying",
+        "walking"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/XdPDsOFF7yTS",
+      "timelines": [
+        "idle_breathe",
+        "wave_greet",
+        "celebrate_jump",
+        "think_tilt",
+        "sleep_rest",
+        "eat_snack",
+        "pet_happy",
+        "sing_hymn",
+        "pray_bow",
+        "shy_oops",
+        "walk_patrol"
+      ]
+    },
+    {
+      "file": "duo_chest_detailed_3d.riv",
+      "projectId": "eOqvWj-LrXQE",
+      "artboard": "Artboard",
+      "stateMachine": "ChestDetailSM",
+      "inputs": [
+        "open",
+        "lockedTap"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/eOqvWj-LrXQE"
+    },
+    {
+      "file": "duo_trophy_detailed_3d.riv",
+      "projectId": "plczUk0hH9Du",
+      "artboard": "Artboard",
+      "stateMachine": "TrophyDetailSM",
+      "inputs": [
+        "celebrate"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/plczUk0hH9Du"
+    },
+    {
+      "file": "duo_lesson_stage_detailed.riv",
+      "projectId": "RqT16KZuetWz",
+      "artboard": "Artboard",
+      "stateMachine": "LessonStageSM",
+      "inputs": [
+        "complete"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/RqT16KZuetWz"
+    },
+    {
+      "file": "cute_icon_hymn_book.riv",
+      "projectId": "4hiGpud5j2R_",
+      "artboard": "Artboard",
+      "stateMachine": "HymnBookSM",
+      "inputs": [
+        "play"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/4hiGpud5j2R_",
+      "style": "cute-icon"
+    },
+    {
+      "file": "cute_icon_sunday_bell.riv",
+      "projectId": "VxXt2T-nYgcr",
+      "artboard": "Artboard",
+      "stateMachine": "SundayBellSM",
+      "inputs": [
+        "play"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/VxXt2T-nYgcr",
+      "style": "cute-icon"
+    },
+    {
+      "file": "cute_icon_prayer_candle.riv",
+      "projectId": "TR1Ym1PBM24j",
+      "artboard": "Artboard",
+      "stateMachine": "PrayerCandleSM",
+      "inputs": [
+        "play"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/TR1Ym1PBM24j",
+      "style": "cute-icon"
+    },
+    {
+      "file": "cute_icon_bible_open.riv",
+      "projectId": "0EkqaZOyNPDU",
+      "artboard": "Artboard",
+      "stateMachine": "BibleOpenSM",
+      "inputs": [
+        "play"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/0EkqaZOyNPDU",
+      "style": "cute-icon"
+    },
+    {
+      "file": "cute_icon_blessing_gift.riv",
+      "projectId": "SHg_jdvxgV5j",
+      "artboard": "Artboard",
+      "stateMachine": "BlessingGiftSM",
+      "inputs": [
+        "play"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/SHg_jdvxgV5j",
+      "style": "cute-icon"
+    },
+    {
+      "file": "cute_icon_streak_flame.riv",
+      "projectId": "0fpsMqOBUwX7",
+      "artboard": "Artboard",
+      "stateMachine": "StreakFlameSM",
+      "inputs": [
+        "play"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/0fpsMqOBUwX7",
+      "style": "cute-icon"
+    },
+    {
+      "file": "cute_icon_nuri_mini.riv",
+      "projectId": "9PrA-JdaqOUp",
+      "artboard": "Artboard",
+      "stateMachine": "NuriMiniSM",
+      "inputs": [
+        "play"
+      ],
+      "editorUrl": "http://127.0.0.1:18420/editor/9PrA-JdaqOUp",
+      "style": "cute-icon"
+    }
+  ]
+}
