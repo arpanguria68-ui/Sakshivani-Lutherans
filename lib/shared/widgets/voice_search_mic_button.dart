@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../../core/l10n/app_strings.dart';
 import '../../core/providers.dart';
 import '../../services/tinyasr_stt_service.dart';
 import 'error_boundary.dart';
@@ -23,7 +24,7 @@ class VoiceSearchMicButton extends ConsumerStatefulWidget {
     this.language = 'auto',
     this.contextHint,
     required this.onTranscript,
-    this.tooltip = 'Offline voice search (TinyASR)',
+    this.tooltip,
   });
 
   /// `'auto'` (uses `tinylid`), `'hi'`, or `'en'`.
@@ -34,7 +35,7 @@ class VoiceSearchMicButton extends ConsumerStatefulWidget {
   final String? contextHint;
 
   final ValueChanged<String> onTranscript;
-  final String tooltip;
+  final String? tooltip;
 
   @override
   ConsumerState<VoiceSearchMicButton> createState() => _VoiceSearchMicButtonState();
@@ -59,23 +60,20 @@ class _VoiceSearchMicButtonState extends ConsumerState<VoiceSearchMicButton> {
     }
     if (!mounted) return false;
 
+    final AppStrings s = ref.read(appStringsProvider);
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Download offline voice packs?'),
-        content: const Text(
-          'TinyASR (Apache-2.0, ~68 MB) runs completely offline on your device '
-          'for Hindi & English speech-to-text with automatic language detection '
-          'and word timestamps. Download once?',
-        ),
+        title: Text(s.voiceDownloadTitle),
+        content: Text(s.voiceDownloadBody),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(s.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Download'),
+            child: Text(s.voiceDownloadBtn),
           ),
         ],
       ),
@@ -92,7 +90,7 @@ class _VoiceSearchMicButtonState extends ConsumerState<VoiceSearchMicButton> {
         builder: (BuildContext ctx, StateSetter setState) {
           setDialogState = setState;
           return AlertDialog(
-            title: const Text('Downloading TinyASR…'),
+            title: Text(s.voiceDownloadingTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
@@ -153,7 +151,7 @@ class _VoiceSearchMicButtonState extends ConsumerState<VoiceSearchMicButton> {
         if (!mounted) return;
         if (text.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No speech detected. Try again.')),
+            SnackBar(content: Text(ref.read(appStringsProvider).voiceNoSpeechMsg)),
           );
         } else {
           widget.onTranscript(text);
@@ -174,10 +172,8 @@ class _VoiceSearchMicButtonState extends ConsumerState<VoiceSearchMicButton> {
     if (!stt.isNativeRuntimeAvailable()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Offline TinyASR voice runtime is available on Android (ARM64 & x86_64).',
-            ),
+          SnackBar(
+            content: Text(ref.read(appStringsProvider).voiceRuntimeUnavailableMsg),
           ),
         );
       }
@@ -191,8 +187,8 @@ class _VoiceSearchMicButtonState extends ConsumerState<VoiceSearchMicButton> {
     if (!hasPermission) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Microphone permission is required for voice search.'),
+          SnackBar(
+            content: Text(ref.read(appStringsProvider).voiceMicPermissionMsg),
           ),
         );
       }
@@ -220,6 +216,7 @@ class _VoiceSearchMicButtonState extends ConsumerState<VoiceSearchMicButton> {
 
   @override
   Widget build(BuildContext context) {
+    final AppStrings s = ref.watch(appStringsProvider);
     final ColorScheme colors = Theme.of(context).colorScheme;
     if (_busy) {
       return const Padding(
@@ -232,7 +229,7 @@ class _VoiceSearchMicButtonState extends ConsumerState<VoiceSearchMicButton> {
       );
     }
     return IconButton(
-      tooltip: _recording ? 'Stop and transcribe' : widget.tooltip,
+      tooltip: _recording ? s.voiceStopTooltip : (widget.tooltip ?? s.voiceDefaultTooltip),
       icon: Icon(
         _recording ? Icons.stop_circle : Icons.mic_none_outlined,
         color: _recording ? colors.error : colors.primary,

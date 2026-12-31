@@ -2,8 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:sakshi_vani/core/l10n/app_language_controller.dart';
+import 'package:sakshi_vani/core/l10n/app_strings.dart';
+import 'package:sakshi_vani/core/providers.dart';
+import 'package:sakshi_vani/data/local/local_storage_service.dart';
 import 'package:sakshi_vani/data/models/quiz_question.dart';
 import 'package:sakshi_vani/features/quiz/presentation/quiz_screen.dart';
+
+class _FakeLangController extends AppLanguageController {
+  _FakeLangController(AppLanguage initial) : super(LocalStorageService()) {
+    state = initial;
+  }
+}
 
 const List<QuizQuestion> _questions = <QuizQuestion>[
   QuizQuestion(
@@ -27,6 +37,8 @@ const List<QuizQuestion> _questions = <QuizQuestion>[
 Widget _buildApp({List<QuizQuestion> questions = _questions}) {
   return ProviderScope(
     overrides: <Override>[
+      appLanguageControllerProvider
+          .overrideWith((Ref ref) => _FakeLangController(AppLanguage.en)),
       quizQuestionsProvider.overrideWith((ref) async => questions),
     ],
     child: const MaterialApp(home: QuizScreen()),

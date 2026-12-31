@@ -391,7 +391,7 @@ class _SteppingStonePathState extends State<SteppingStonePath>
                                 lipColor: lip,
                                 borderRadius: 14,
                                 lipHeight: 3,
-                                minHeight: 46,
+                                minHeight: 48,
                                 border: Border.all(
                                   color: Colors.white.withValues(alpha: 0.32),
                                   width: 1.4,

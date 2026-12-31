@@ -1363,7 +1363,7 @@ class DuolingoCalloutPopover extends StatelessWidget {
                       lipColor: const Color(0xFFDCCEC0),
                       borderRadius: 14,
                       lipHeight: 4,
-                      minHeight: 46,
+                      minHeight: 48,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 11,

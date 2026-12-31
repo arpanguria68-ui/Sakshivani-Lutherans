@@ -510,6 +510,7 @@ class _QuickLogButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(100),
         onTap: onTap,
         child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(vertical: 11),
           decoration: BoxDecoration(
             color: bg,
@@ -1090,9 +1091,8 @@ class _ActivityFeed extends ConsumerWidget {
                       style: TextStyle(fontSize: 10.5, color: mutedColor.withValues(alpha: 0.72))),
                   if (item.reflection != null)
                     IconButton(
-                      tooltip: 'Edit reflection',
-                      visualDensity: VisualDensity.compact,
-                      icon: Icon(Icons.edit_outlined, size: 16, color: tint),
+                      tooltip: strings.editReflectionTooltip,
+                      icon: Icon(Icons.edit_outlined, size: 18, color: tint),
                       onPressed: () => onEditReflection(item.reflection!),
                     ),
                 ],

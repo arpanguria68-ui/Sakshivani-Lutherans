@@ -55,26 +55,25 @@ class _HomeTabState extends ConsumerState<HomeTab> {
       return;
     }
 
+    final AppStrings s = ref.read(appStringsProvider);
     final String? action = await showDialog<String>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Worship Courtesy'),
-          content: const Text(
-            'Service may be in progress. Would you like Sakshi Vani to lower media volume?',
-          ),
+          title: Text(s.worshipCourtesyTitle),
+          content: Text(s.worshipCourtesyBody),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop('snooze'),
-              child: const Text('Not now'),
+              child: Text(s.notNowBtn),
             ),
             OutlinedButton(
               onPressed: () => Navigator.of(context).pop('settings'),
-              child: const Text('Open DND settings'),
+              child: Text(s.openDndSettingsBtn),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop('lower'),
-              child: const Text('Lower volume'),
+              child: Text(s.lowerVolumeBtn),
             ),
           ],
         );

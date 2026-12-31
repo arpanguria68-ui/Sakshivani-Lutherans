@@ -429,4 +429,100 @@ class AppStrings {
       _ => key.split('_').map((String w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' '),
     };
   }
+
+  // ── Worship Courtesy dialog (Home) ────────────────────────────────────────
+  String get worshipCourtesyTitle => _t('आराधना शिष्टाचार', 'Worship Courtesy');
+  String get worshipCourtesyBody => _t(
+      'आराधना सभा चल रही हो सकती है। क्या आप चाहते हैं कि साक्षी वाणी मीडिया की आवाज़ कम कर दे?',
+      'Service may be in progress. Would you like Sakshi Vani to lower media volume?');
+  String get notNowBtn => _t('अभी नहीं', 'Not now');
+  String get openDndSettingsBtn => _t('शांत (DND) सेटिंग्स खोलें', 'Open DND settings');
+  String get lowerVolumeBtn => _t('आवाज़ कम करें', 'Lower volume');
+
+  // ── Planner extras ────────────────────────────────────────────────────────
+  String planDaysCount(int n) => _t('$n दिन', '$n days');
+  String planProgressDays(int done, int total) =>
+      _t('$done / $total दिन', '$done / $total days');
+  String get planCompleteNote => _t(
+      'योजना पूर्ण हुई। जब आप तैयार हों, तब नई पठन योजना चुनें।',
+      'Plan complete. Choose a new reading plan whenever you are ready.');
+  String todayDayTitle(int dayNum) => _t('आज · दिन $dayNum', 'Today · Day $dayNum');
+  String dayLabel(int dayNum) => _t('दिन $dayNum', 'Day $dayNum');
+  String get couldNotLoadActivity =>
+      _t('गतिविधि लोड नहीं हो सकी।', 'Could not load activity.');
+  String get openBibleTooltip => _t('बाइबल खोलें', 'Open Bible');
+
+  // ── Quiz ──────────────────────────────────────────────────────────────────
+  String get bibleQuizTitle => _t('बाइबल प्रश्नोत्तरी', 'Bible Quiz');
+  String get noQuizQuestions =>
+      _t('कोई प्रश्नोत्तरी प्रश्न उपलब्ध नहीं हैं।', 'No quiz questions available.');
+  String get quizCompleteTitle => _t('प्रश्नोत्तरी पूर्ण', 'Quiz Complete');
+  String quizScoreLabel(int score, int total) =>
+      _t('अंक: $score / $total', 'Score: $score / $total');
+  String get playAgainBtn => _t('फिर से खेलें', 'Play Again');
+  String questionCounter(int current, int total) =>
+      _t('प्रश्न $current/$total', 'Question $current/$total');
+  String get explanationLabel => _t('व्याख्या', 'Explanation');
+  String get finishBtn => _t('समाप्त करें', 'Finish');
+  String get nextQuestionBtn => _t('अगला प्रश्न', 'Next Question');
+
+  // ── Global Search extras ──────────────────────────────────────────────────
+  String get voiceCommandSearchTooltip =>
+      _t('बोलकर आदेश दें या खोजें (TinyASR)', 'Voice command or search (TinyASR)');
+  String directJumpLabel(String raw) =>
+      _t('“$raw” से सीधा जाएँ', 'Direct jump from “$raw”');
+  String get globalSearchEmptyPrompt => _t(
+      'गीत (हिंदी/मुंडारी), बाइबल (हिंदी/अंग्रेज़ी), और धर्मशिक्षा खोजने के लिए टाइप करें या माइक दबाएँ — या बोलें “भजन 23” या “गीत 12”।',
+      'Type or tap the mic to search songs (HI/Mundari), Bible (HI/EN), and catechism — or say commands like “Psalm 23” or “Geet 12”.');
+  String get searchSectionSongs => _t('गीत', 'Songs');
+  String get searchSectionBible => _t('बाइबल', 'Bible');
+  String get searchSectionCatechism => _t('धर्मशिक्षा', 'Catechism');
+
+  // ── Catechism / Journey / Learn extras ────────────────────────────────────
+  String get chapterNotFoundMsg => _t('अध्याय नहीं मिला।', 'Chapter not found.');
+  String get editReflectionTooltip => _t('चिंतन संपादित करें', 'Edit reflection');
+  String get listenTooltip => _t('सुनें', 'Listen');
+
+  // ── Reader Settings Sheet ─────────────────────────────────────────────────
+  String get textSizeLabel => _t('अक्षर आकार', 'Text size');
+  String get lineSpacingLabel => _t('पंक्ति अंतराल', 'Line spacing');
+  String get letterSpacingLabel => _t('अक्षर अंतराल', 'Letter spacing');
+  String get wordSpacingLabel => _t('शब्द अंतराल', 'Word spacing');
+  String get fontLabel => _t('फ़ॉन्ट', 'Font');
+  String get fontSerif => _t('सेरिफ़', 'Serif');
+  String get fontSans => _t('सैंस', 'Sans');
+  String get alignmentLabel => _t('संरेखण', 'Alignment');
+  String get readingThemeLabel => _t('पठन थीम', 'Reading theme');
+  String get themeApp => _t('ऐप', 'App');
+  String get themeSepia => _t('सेपिया', 'Sepia');
+  String get themeEink => _t('ई-इंक', 'E-ink');
+  String get pageModeTitle => _t('पृष्ठ मोड (पलटने के लिए टैप करें)', 'Page mode (tap to turn)');
+  String get pageModeSub =>
+      _t('कागज़ जैसा पृष्ठ पठन; ई-इंक के लिए उपयुक्त', 'Paper-like paginated reading; ideal with E-ink');
+  String get pageFlipTitle => _t('पृष्ठ पलटने का एनीमेशन', 'Page-flip animation');
+  String get pageFlipSub => _t('3D पृष्ठ मोड़ (साधारण स्लाइड की जगह)', '3D page turn (vs. plain slide)');
+  String get paperTextureTitle => _t('कागज़ की बनावट', 'Paper texture');
+  String get paperTextureSub => _t('पठन सतह पर हल्का दानेदार अहसास', 'Subtle grain on the reading surface');
+  String get pageTurnSoundTitle => _t('पृष्ठ पलटने की ध्वनि व स्पर्श', 'Page-turn sound & haptics');
+  String get pageTurnSoundSub =>
+      _t('पृष्ठ पलटते समय हल्की सरसराहट और कंपन', 'A soft rustle + tap when turning pages');
+  String get readAloudSpeedLabel => _t('पठन गति', 'Read-aloud speed');
+
+  // ── Voice Search (TinyASR) dialogs & feedback ─────────────────────────────
+  String get voiceDefaultTooltip => _t('ऑफ़लाइन ध्वनि खोज (TinyASR)', 'Offline voice search (TinyASR)');
+  String get voiceStopTooltip => _t('रोकें और लिखें', 'Stop and transcribe');
+  String get voiceDownloadTitle =>
+      _t('ऑफ़लाइन ध्वनि पैक डाउनलोड करें?', 'Download offline voice packs?');
+  String get voiceDownloadBody => _t(
+      'TinyASR (Apache-2.0, ~68 MB) हिंदी और अंग्रेज़ी बोली को बिना इंटरनेट आपके फ़ोन पर ही पहचानता है। एक बार डाउनलोड करें?',
+      'TinyASR (Apache-2.0, ~68 MB) runs completely offline on your device for Hindi & English speech-to-text with automatic language detection and word timestamps. Download once?');
+  String get voiceDownloadBtn => _t('डाउनलोड करें', 'Download');
+  String get voiceDownloadingTitle => _t('TinyASR डाउनलोड हो रहा है…', 'Downloading TinyASR…');
+  String get voiceNoSpeechMsg =>
+      _t('कोई आवाज़ सुनाई नहीं दी। कृपया फिर से प्रयास करें।', 'No speech detected. Try again.');
+  String get voiceMicPermissionMsg =>
+      _t('ध्वनि खोज के लिए माइक्रोफ़ोन अनुमति आवश्यक है।', 'Microphone permission is required for voice search.');
+  String get voiceRuntimeUnavailableMsg => _t(
+      'ऑफ़लाइन TinyASR सुविधा Android (ARM64 व x86_64) पर उपलब्ध है।',
+      'Offline TinyASR voice runtime is available on Android (ARM64 & x86_64).');
 }

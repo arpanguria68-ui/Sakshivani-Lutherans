@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_strings.dart';
+import '../../../core/providers.dart';
 import '../controller/reader_settings_controller.dart';
 import '../domain/reader_settings.dart';
 
@@ -21,6 +23,7 @@ class _ReaderSettingsSheet extends ConsumerWidget {
     final ReaderSettings s = ref.watch(readerSettingsControllerProvider);
     final ReaderSettingsController c =
         ref.read(readerSettingsControllerProvider.notifier);
+    final AppStrings l10n = ref.watch(appStringsProvider);
     final TextTheme text = Theme.of(context).textTheme;
 
     return SafeArea(
@@ -31,11 +34,11 @@ class _ReaderSettingsSheet extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('Reading settings', style: text.titleLarge),
+              Text(l10n.readingSettingsTooltip, style: text.titleLarge),
               const SizedBox(height: 12),
 
               _sliderRow(
-                label: 'Text size',
+                label: l10n.textSizeLabel,
                 value: s.fontSize,
                 min: ReaderSettings.minFontSize,
                 max: ReaderSettings.maxFontSize,
@@ -43,7 +46,7 @@ class _ReaderSettingsSheet extends ConsumerWidget {
                 onChanged: c.setFontSize,
               ),
               _sliderRow(
-                label: 'Line spacing',
+                label: l10n.lineSpacingLabel,
                 value: s.lineHeight,
                 min: 1.2,
                 max: 2.4,
@@ -51,7 +54,7 @@ class _ReaderSettingsSheet extends ConsumerWidget {
                 onChanged: c.setLineHeight,
               ),
               _sliderRow(
-                label: 'Letter spacing',
+                label: l10n.letterSpacingLabel,
                 value: s.letterSpacing,
                 min: 0,
                 max: 4,
@@ -59,7 +62,7 @@ class _ReaderSettingsSheet extends ConsumerWidget {
                 onChanged: c.setLetterSpacing,
               ),
               _sliderRow(
-                label: 'Word spacing',
+                label: l10n.wordSpacingLabel,
                 value: s.wordSpacing,
                 min: 0,
                 max: 10,
@@ -68,20 +71,20 @@ class _ReaderSettingsSheet extends ConsumerWidget {
               ),
 
               const SizedBox(height: 8),
-              _label('Font'),
+              _label(l10n.fontLabel),
               SegmentedButton<ReaderFontFamily>(
-                segments: const <ButtonSegment<ReaderFontFamily>>[
+                segments: <ButtonSegment<ReaderFontFamily>>[
                   ButtonSegment<ReaderFontFamily>(
-                      value: ReaderFontFamily.serif, label: Text('Serif')),
+                      value: ReaderFontFamily.serif, label: Text(l10n.fontSerif)),
                   ButtonSegment<ReaderFontFamily>(
-                      value: ReaderFontFamily.sans, label: Text('Sans')),
+                      value: ReaderFontFamily.sans, label: Text(l10n.fontSans)),
                 ],
                 selected: <ReaderFontFamily>{s.font},
                 onSelectionChanged: (Set<ReaderFontFamily> v) => c.setFont(v.first),
               ),
 
               const SizedBox(height: 12),
-              _label('Alignment'),
+              _label(l10n.alignmentLabel),
               SegmentedButton<ReaderAlign>(
                 segments: const <ButtonSegment<ReaderAlign>>[
                   ButtonSegment<ReaderAlign>(
@@ -96,15 +99,15 @@ class _ReaderSettingsSheet extends ConsumerWidget {
               ),
 
               const SizedBox(height: 12),
-              _label('Reading theme'),
+              _label(l10n.readingThemeLabel),
               SegmentedButton<ReaderTheme>(
-                segments: const <ButtonSegment<ReaderTheme>>[
+                segments: <ButtonSegment<ReaderTheme>>[
                   ButtonSegment<ReaderTheme>(
-                      value: ReaderTheme.system, label: Text('App')),
+                      value: ReaderTheme.system, label: Text(l10n.themeApp)),
                   ButtonSegment<ReaderTheme>(
-                      value: ReaderTheme.sepia, label: Text('Sepia')),
+                      value: ReaderTheme.sepia, label: Text(l10n.themeSepia)),
                   ButtonSegment<ReaderTheme>(
-                      value: ReaderTheme.eink, label: Text('E‑ink')),
+                      value: ReaderTheme.eink, label: Text(l10n.themeEink)),
                 ],
                 selected: <ReaderTheme>{s.theme},
                 onSelectionChanged: (Set<ReaderTheme> v) => c.setTheme(v.first),
@@ -113,36 +116,36 @@ class _ReaderSettingsSheet extends ConsumerWidget {
               const SizedBox(height: 6),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Page mode (tap to turn)'),
-                subtitle: const Text('Paper-like paginated reading; ideal with E‑ink'),
+                title: Text(l10n.pageModeTitle),
+                subtitle: Text(l10n.pageModeSub),
                 value: s.paginated,
                 onChanged: c.setPaginated,
               ),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Page-flip animation'),
-                subtitle: const Text('3D page turn (vs. plain slide)'),
+                title: Text(l10n.pageFlipTitle),
+                subtitle: Text(l10n.pageFlipSub),
                 value: s.pageFlip,
                 onChanged: c.setPageFlip,
               ),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Paper texture'),
-                subtitle: const Text('Subtle grain on the reading surface'),
+                title: Text(l10n.paperTextureTitle),
+                subtitle: Text(l10n.paperTextureSub),
                 value: s.paperTexture,
                 onChanged: c.setPaperTexture,
               ),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Page-turn sound & haptics'),
-                subtitle: const Text('A soft rustle + tap when turning pages'),
+                title: Text(l10n.pageTurnSoundTitle),
+                subtitle: Text(l10n.pageTurnSoundSub),
                 value: s.pageTurnSound,
                 onChanged: c.setPageTurnSound,
               ),
 
               const SizedBox(height: 4),
               _sliderRow(
-                label: 'Read-aloud speed',
+                label: l10n.readAloudSpeedLabel,
                 value: s.ttsRate,
                 min: 0.25,
                 max: 0.85,

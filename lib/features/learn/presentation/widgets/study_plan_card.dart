@@ -322,7 +322,7 @@ class _StudyPlanCardState extends State<StudyPlanCard> {
                             : const Color(0xFF6B2E1B),
                         borderRadius: 100,
                         lipHeight: 3,
-                        minHeight: 46,
+                        minHeight: 48,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         onPressed: () => widget.onCompleteLesson(plan, lesson),
                         child: Row(

@@ -1018,7 +1018,7 @@ class _PracticeAloudSheetState extends State<_PracticeAloudSheet> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Listen',
+                  tooltip: widget.languageCode == 'hi' ? 'सुनें' : 'Listen',
                   onPressed: widget.onListenTts,
                   icon: Icon(Icons.volume_up_outlined, color: primary),
                 ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
 import '../../../data/models/quiz_question.dart';
 import '../../../shared/widgets/app_backdrop.dart';
@@ -63,8 +64,9 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     final AsyncValue<List<QuizQuestion>> quiz = ref.watch(quizQuestionsProvider);
+    final AppStrings s = ref.watch(appStringsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Bible Quiz')),
+      appBar: AppBar(title: Text(s.bibleQuizTitle)),
       body: AppBackdrop(
         child: SafeArea(
           child: quiz.when(
@@ -72,7 +74,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
             error: (Object e, StackTrace _) => Center(child: Text(friendlyErrorMessage(e, fallback: 'Could not load quiz. Please try again.'))),
             data: (List<QuizQuestion> questions) {
               if (questions.isEmpty) {
-                return const Center(child: Text('No quiz questions available.'));
+                return Center(child: Text(s.noQuizQuestions));
               }
 
               if (_index >= questions.length) {
@@ -85,11 +87,11 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                         children: <Widget>[
                           const OpenRiveQuizCrown(size: 86),
                           const SizedBox(height: 6),
-                          Text('Quiz Complete', style: Theme.of(context).textTheme.headlineMedium),
+                          Text(s.quizCompleteTitle, style: Theme.of(context).textTheme.headlineMedium),
                           const SizedBox(height: 10),
-                          Text('Score: $_score / ${questions.length}'),
+                          Text(s.quizScoreLabel(_score, questions.length)),
                           const SizedBox(height: 16),
-                          FilledButton(onPressed: _restart, child: const Text('Play Again')),
+                          FilledButton(onPressed: _restart, child: Text(s.playAgainBtn)),
                         ],
                       ),
                     ),
@@ -105,7 +107,7 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text('Question ${_index + 1}/${questions.length}'),
+                        Text(s.questionCounter(_index + 1, questions.length)),
                         const SizedBox(height: 8),
                         Text(current.text, style: Theme.of(context).textTheme.titleLarge),
                       ],
@@ -139,13 +141,13 @@ class _QuizScreenState extends ConsumerState<QuizScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text('Explanation', style: Theme.of(context).textTheme.titleMedium),
+                          Text(s.explanationLabel, style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 6),
                           Text(current.explanation ?? ''),
                           const SizedBox(height: 12),
                           FilledButton(
                             onPressed: () => _next(questions),
-                            child: Text(_index == questions.length - 1 ? 'Finish' : 'Next Question'),
+                            child: Text(_index == questions.length - 1 ? s.finishBtn : s.nextQuestionBtn),
                           ),
                         ],
                       ),

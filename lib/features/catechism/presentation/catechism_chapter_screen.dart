@@ -152,7 +152,7 @@ class _CatechismChapterScreenState extends ConsumerState<CatechismChapterScreen>
         data: (List<CatechismChapter> items) {
           final int index = items.indexWhere((CatechismChapter item) => item.id == widget.chapterId);
           if (index == -1) {
-            return const Center(child: Text('Chapter not found.'));
+            return Center(child: Text(s.chapterNotFoundMsg));
           }
           final CatechismChapter chapter = items[index];
           final String md = cleanCatechismMarkdown(chapter.content);
@@ -224,12 +224,12 @@ class _CatechismChapterScreenState extends ConsumerState<CatechismChapterScreen>
             title: Text(s.catechismStudyTitle),
             actions: <Widget>[
               IconButton(
-                tooltip: 'Reading settings',
+                tooltip: s.readingSettingsTooltip,
                 icon: const Icon(Icons.text_fields),
                 onPressed: () => showReaderSettingsSheet(context),
               ),
               IconButton(
-                tooltip: _isPlaying ? 'Pause' : 'Read aloud',
+                tooltip: _isPlaying ? s.pauseBtn : s.readAloudBtn,
                 icon: Icon(_isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill),
                 onPressed: rawForTts.isEmpty ? null : () => _togglePlay(rawForTts, settings),
               ),

@@ -68,18 +68,19 @@ class _PlanPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AppStrings s = ref.watch(appStringsProvider);
     final List<ReadingPlan> plans = ReadingPlans.summaries();
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
       children: <Widget>[
-        const Row(
+        Row(
           children: <Widget>[
-            OpenRiveCompassRose(size: 40),
-            SizedBox(width: 10),
+            const OpenRiveCompassRose(size: 40),
+            const SizedBox(width: 10),
             Expanded(
               child: SectionHeading(
-                title: 'Choose a reading plan',
-                subtitle: 'Daily Bible readings with progress tracking',
+                title: s.chooseReadingPlan,
+                subtitle: s.readingPlanSub,
               ),
             ),
           ],
@@ -100,7 +101,7 @@ class _PlanPicker extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(p.subtitle),
                     const SizedBox(height: 4),
-                    Text('${p.totalDays} days', style: Theme.of(context).textTheme.bodySmall),
+                    Text(s.planDaysCount(p.totalDays), style: Theme.of(context).textTheme.bodySmall),
                   ],
                 ),
               ),
@@ -144,16 +145,17 @@ class _ActivePlanView extends ConsumerWidget {
       ref.invalidate(activityDatesProvider);
     }
 
+    final AppStrings s = ref.watch(appStringsProvider);
     final int remaining = (plan.totalDays - done.length).clamp(0, plan.totalDays);
     final bool pastHalf = done.length >= (plan.totalDays / 2);
     // Goal-gradient: never show a dead-empty bar (starting a plan is step 1).
     final double rawProgress = plan.totalDays == 0 ? 0 : done.length / plan.totalDays;
     final double progress = rawProgress == 0 ? 0.08 : rawProgress;
     final String progressLabel = remaining == 0
-        ? 'Complete'
+        ? s.completeLabel
         : (pastHalf
-            ? '$remaining ${remaining == 1 ? 'day' : 'days'} to go'
-            : '${done.length} / ${plan.totalDays} days');
+            ? s.daysToGo(remaining)
+            : s.planProgressDays(done.length, plan.totalDays));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
@@ -166,7 +168,7 @@ class _ActivePlanView extends ConsumerWidget {
                 await ref.read(plannerRepositoryProvider).stopPlan();
                 ref.invalidate(activePlanProvider);
               },
-              child: const Text('Change'),
+              child: Text(s.changeLabel),
             ),
           ],
         ),
@@ -178,7 +180,7 @@ class _ActivePlanView extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Text('Progress', style: Theme.of(context).textTheme.titleMedium),
+                  Text(s.progressLabel, style: Theme.of(context).textTheme.titleMedium),
                   Text(progressLabel),
                 ],
               ),
@@ -195,7 +197,7 @@ class _ActivePlanView extends ConsumerWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        'Plan complete. Choose a new reading plan whenever you are ready.',
+                        s.planCompleteNote,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
@@ -207,9 +209,11 @@ class _ActivePlanView extends ConsumerWidget {
                   children: <Widget>[
                     Icon(Icons.check_circle_outline, size: 18, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(width: 6),
-                    Text(
-                      'Today\'s reading is complete.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                    Expanded(
+                      child: Text(
+                        s.todaysReadingDone,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),
@@ -218,16 +222,17 @@ class _ActivePlanView extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Text("Today · Day ${today + 1}", style: Theme.of(context).textTheme.titleLarge),
+        Text(s.todayDayTitle(today + 1), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         _DayTile(
           day: plan.days[today],
           done: done.contains(today),
           highlight: true,
+          s: s,
           onChanged: (bool v) => toggle(today, v),
         ),
         const SizedBox(height: 16),
-        Text('Coming up', style: Theme.of(context).textTheme.titleMedium),
+        Text(s.comingUpLabel, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         ...List<Widget>.generate(
           (plan.totalDays - today - 1).clamp(0, 5),
@@ -239,18 +244,19 @@ class _ActivePlanView extends ConsumerWidget {
                 day: plan.days[idx],
                 done: done.contains(idx),
                 highlight: false,
+                s: s,
                 onChanged: (bool v) => toggle(idx, v),
               ),
             );
           },
         ),
         const SizedBox(height: 16),
-        Text('Activity', style: Theme.of(context).textTheme.titleMedium),
+        Text(s.activityLabel, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         GlassCard(
           child: activity.when(
             loading: () => const SizedBox(height: 100, child: Center(child: CircularProgressIndicator())),
-            error: (_, __) => const Text('Could not load activity.'),
+            error: (_, __) => Text(s.couldNotLoadActivity),
             data: (Set<DateTime> dates) => StreakHeatmap(activeDates: dates),
           ),
         ),
@@ -264,12 +270,14 @@ class _DayTile extends StatelessWidget {
     required this.day,
     required this.done,
     required this.highlight,
+    required this.s,
     required this.onChanged,
   });
 
   final ReadingPlanDay day;
   final bool done;
   final bool highlight;
+  final AppStrings s;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -283,10 +291,10 @@ class _DayTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('Day ${day.dayIndex + 1}',
+                Text(s.dayLabel(day.dayIndex + 1),
                     style: Theme.of(context).textTheme.bodySmall),
                 Text(
-                  day.label('hi'),
+                  day.label(s.isHi ? 'hi' : 'en'),
                   style: TextStyle(
                     fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
                     decoration: done ? TextDecoration.lineThrough : null,
@@ -297,7 +305,7 @@ class _DayTile extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Open Bible',
+            tooltip: s.openBibleTooltip,
             icon: const Icon(Icons.menu_book),
             onPressed: () {
               if (day.chapters.isEmpty) {
@@ -307,7 +315,7 @@ class _DayTile extends StatelessWidget {
               // ChapterRef.chapter is 1-based; the reader route/screen takes
               // a 0-based chapterIndex.
               final ChapterRef first = day.chapters.first;
-              context.push('/bible/read/hi/${first.bookIndex}/${first.chapter - 1}');
+              context.push('/bible/read/${s.isHi ? 'hi' : 'en'}/${first.bookIndex}/${first.chapter - 1}');
             },
           ),
         ],

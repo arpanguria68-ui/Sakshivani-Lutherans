@@ -69,7 +69,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                     children: <Widget>[
                       VoiceSearchMicButton(
                         language: 'auto',
-                        tooltip: 'Voice command or search (TinyASR)',
+                        tooltip: s.voiceCommandSearchTooltip,
                         onTranscript: (String spoken) {
                           _controller.text = spoken;
                           _applyInput(spoken, autoNavigate: false);
@@ -77,6 +77,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                       ),
                       if (_controller.text.isNotEmpty)
                         IconButton(
+                          tooltip: s.catechismClearSearch,
                           icon: const Icon(Icons.close),
                           onPressed: () {
                             _controller.clear();
@@ -109,7 +110,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
                             Text(
-                              'Direct jump from “${_intent!.raw}”',
+                              s.directJumpLabel(_intent!.raw),
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           ],
@@ -122,9 +123,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
               ],
               const SizedBox(height: 12),
               if (_query.trim().isEmpty)
-                const Text(
-                  'Type or tap the mic to search songs (HI/Mundari), Bible (HI/EN), and catechism — or say commands like “Psalm 23” or “Geet 12”.',
-                )
+                Text(s.globalSearchEmptyPrompt)
               else
                 result.when(
                   loading: () => const Padding(
@@ -136,7 +135,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        _SectionHeader(title: 'Songs', count: data.songs.length),
+                        _SectionHeader(title: s.searchSectionSongs, count: data.songs.length),
                         const SizedBox(height: 8),
                         ...data.songs.map((Song song) => Padding(
                               padding: const EdgeInsets.only(bottom: 8),
@@ -145,7 +144,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
-                                    Text('Geet ${song.id} • ${song.title}'),
+                                    Text('${s.geetTitle(song.id)} • ${song.title}'),
                                     const SizedBox(height: 4),
                                     Text(song.category, maxLines: 1, overflow: TextOverflow.ellipsis),
                                   ],
@@ -153,7 +152,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                               ),
                             )),
                         const SizedBox(height: 8),
-                        _SectionHeader(title: 'Bible', count: data.verses.length),
+                        _SectionHeader(title: s.searchSectionBible, count: data.verses.length),
                         const SizedBox(height: 8),
                         ...data.verses.map((BibleVerse verse) => Padding(
                               padding: const EdgeInsets.only(bottom: 8),
@@ -170,7 +169,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                               ),
                             )),
                         const SizedBox(height: 8),
-                        _SectionHeader(title: 'Catechism', count: data.catechism.length),
+                        _SectionHeader(title: s.searchSectionCatechism, count: data.catechism.length),
                         const SizedBox(height: 8),
                         ...data.catechism.map((CatechismChapter chapter) => Padding(
                               padding: const EdgeInsets.only(bottom: 8),
