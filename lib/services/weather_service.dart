@@ -5,6 +5,7 @@ import 'package:geocoding/geocoding.dart' as geo;
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/utils/retry.dart';
 import '../data/local/local_storage_service.dart';
 import '../features/weather/domain/weather.dart';
 
@@ -26,14 +27,16 @@ class WeatherService {
 
   /// Fetch by device location. Falls back to a saved manual city if location
   /// is denied/off, else returns the corresponding [WeatherError].
-  Future<WeatherResult> fetchByLocation() async {
+  /// When [requestPermission] is false (default on passive Home scroll), checks
+  /// existing grant without popping a modal OS location dialog unprompted.
+  Future<WeatherResult> fetchByLocation({bool requestPermission = false}) async {
     final bool serviceOn = await Geolocator.isLocationServiceEnabled();
     if (!serviceOn) {
       return _cityFallback(WeatherError.locationOff);
     }
 
     LocationPermission perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied) {
+    if (perm == LocationPermission.denied && requestPermission) {
       perm = await Geolocator.requestPermission();
     }
     if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
@@ -71,7 +74,10 @@ class WeatherService {
   Future<WeatherResult> fetchByCity(String city) async {
     try {
       final Uri uri = Uri.parse('$_geocodeBase?name=${Uri.encodeComponent(city)}&count=1');
-      final http.Response res = await http.get(uri).timeout(const Duration(seconds: 10));
+      final http.Response res = await retryWithBackoff<http.Response>(
+        () => http.get(uri).timeout(const Duration(seconds: 10)),
+        maxAttempts: 2,
+      );
       if (res.statusCode != 200) return const WeatherResult(error: WeatherError.network);
       final Map<String, dynamic> body = jsonDecode(res.body) as Map<String, dynamic>;
       final List<dynamic>? results = body['results'] as List<dynamic>?;
@@ -109,7 +115,10 @@ class WeatherService {
       '&current=temperature_2m,relative_humidity_2m,is_day,weather_code,wind_speed_10m'
       '&wind_speed_unit=kmh&timezone=auto',
     );
-    final http.Response res = await http.get(uri).timeout(const Duration(seconds: 10));
+    final http.Response res = await retryWithBackoff<http.Response>(
+        () => http.get(uri).timeout(const Duration(seconds: 10)),
+        maxAttempts: 2,
+      );
     if (res.statusCode != 200) return null;
     final Map<String, dynamic> body = jsonDecode(res.body) as Map<String, dynamic>;
     final Map<String, dynamic>? cur = (body['current'] as Map?)?.cast<String, dynamic>();

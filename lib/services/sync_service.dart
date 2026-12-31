@@ -131,35 +131,42 @@ class SyncService {
     final DocumentReference<Map<String, dynamic>> userDoc =
         firestore.collection('users').doc(user.uid);
 
-    try {
-      final QuerySnapshot<Map<String, dynamic>> reflections =
-          await userDoc.collection('reflections').get().timeout(_networkTimeout);
-      await _reflectionRepository.mergeFromCloud(
-        reflections.docs.map((d) => d.data()).toList(growable: false),
-      );
-    } catch (e, st) {
-      _reportSyncError(e, st, reason: 'pull_reflections');
-    }
-
-    try {
-      final QuerySnapshot<Map<String, dynamic>> favorites =
-          await userDoc.collection('favorites').get().timeout(_networkTimeout);
-      await _favoritesRepository.mergeFromCloud(
-        favorites.docs.map((d) => d.data()).toList(growable: false),
-      );
-    } catch (e, st) {
-      _reportSyncError(e, st, reason: 'pull_favorites');
-    }
-
-    try {
-      final QuerySnapshot<Map<String, dynamic>> prayers =
-          await userDoc.collection('progress_prayers').get().timeout(_networkTimeout);
-      await _progressRepository.mergeFromCloud(
-        prayers.docs.map((d) => d.data()).toList(growable: false),
-      );
-    } catch (e, st) {
-      _reportSyncError(e, st, reason: 'pull_prayers');
-    }
+    // Fetch independent collections in parallel to cut cold sync latency.
+    await Future.wait<void>(<Future<void>>[
+      () async {
+        try {
+          final QuerySnapshot<Map<String, dynamic>> reflections =
+              await userDoc.collection('reflections').get().timeout(_networkTimeout);
+          await _reflectionRepository.mergeFromCloud(
+            reflections.docs.map((d) => d.data()).toList(growable: false),
+          );
+        } catch (e, st) {
+          _reportSyncError(e, st, reason: 'pull_reflections');
+        }
+      }(),
+      () async {
+        try {
+          final QuerySnapshot<Map<String, dynamic>> favorites =
+              await userDoc.collection('favorites').get().timeout(_networkTimeout);
+          await _favoritesRepository.mergeFromCloud(
+            favorites.docs.map((d) => d.data()).toList(growable: false),
+          );
+        } catch (e, st) {
+          _reportSyncError(e, st, reason: 'pull_favorites');
+        }
+      }(),
+      () async {
+        try {
+          final QuerySnapshot<Map<String, dynamic>> prayers =
+              await userDoc.collection('progress_prayers').get().timeout(_networkTimeout);
+          await _progressRepository.mergeFromCloud(
+            prayers.docs.map((d) => d.data()).toList(growable: false),
+          );
+        } catch (e, st) {
+          _reportSyncError(e, st, reason: 'pull_prayers');
+        }
+      }(),
+    ]);
   }
 
   /// Deletes every document under this user's Firestore tree — irreversible,

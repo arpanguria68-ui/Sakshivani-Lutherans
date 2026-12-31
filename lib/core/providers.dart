@@ -24,7 +24,10 @@ import '../services/analytics_service.dart';
 import '../services/church_courtesy_service.dart';
 import '../services/notification_service.dart';
 import '../services/purchase_service.dart';
+import '../services/review_prompt_service.dart';
 import '../services/bible_asset_service.dart';
+import '../services/session_tracker_service.dart';
+import '../services/tinyasr_stt_service.dart';
 import '../services/sync_service.dart';
 import '../services/tts_service.dart';
 import '../services/weather_service.dart';
@@ -32,6 +35,8 @@ import '../features/reader/controller/reader_settings_controller.dart';
 import 'app_runtime.dart';
 import 'bootstrap/crashlytics_bootstrap.dart';
 import 'bootstrap/firebase_bootstrap.dart';
+import 'l10n/app_language_controller.dart';
+import 'l10n/app_strings.dart';
 import 'theme/theme_mode_controller.dart';
 
 final Provider<LocalStorageService> localStorageServiceProvider =
@@ -46,6 +51,15 @@ final StateNotifierProvider<ThemeModeController, ThemeMode> themeModeControllerP
 
 final Provider<ThemeMode> themeModeProvider = Provider<ThemeMode>((ProviderRef<ThemeMode> ref) {
   return ref.watch(themeModeControllerProvider);
+});
+
+final StateNotifierProvider<AppLanguageController, AppLanguage> appLanguageControllerProvider =
+    StateNotifierProvider<AppLanguageController, AppLanguage>((Ref ref) {
+  return AppLanguageController(ref.read(localStorageServiceProvider));
+});
+
+final Provider<AppStrings> appStringsProvider = Provider<AppStrings>((Ref ref) {
+  return AppStrings(ref.watch(appLanguageControllerProvider));
 });
 
 final StateNotifierProvider<VerseBackgroundController, VerseBackgroundSettings>
@@ -76,6 +90,16 @@ final Provider<ContentRepository> contentRepositoryProvider =
 final Provider<BibleAssetService> bibleAssetServiceProvider =
     Provider<BibleAssetService>((Ref ref) {
   return BibleAssetService();
+});
+
+final Provider<TinyAsrSttService> tinyAsrSttServiceProvider =
+    Provider<TinyAsrSttService>((Ref ref) {
+  return TinyAsrSttService();
+});
+
+final Provider<SessionTrackerService> sessionTrackerServiceProvider =
+    Provider<SessionTrackerService>((Ref ref) {
+  return SessionTrackerService();
 });
 
 final FutureProvider<void> bibleAssetReadyProvider = FutureProvider<void>((Ref ref) async {
@@ -147,6 +171,9 @@ final Provider<ChurchCourtesyService> churchCourtesyServiceProvider =
   return ChurchCourtesyService(ref.read(localStorageServiceProvider));
 });
 
+final StateProvider<String?> pendingNotificationRouteProvider =
+    StateProvider<String?>((Ref ref) => null);
+
 final Provider<NotificationService> notificationServiceProvider =
     Provider<NotificationService>((ProviderRef<NotificationService> ref) {
   return NotificationService();
@@ -182,6 +209,9 @@ final Provider<PurchaseService> purchaseServiceProvider =
   return service;
 });
 
+final Provider<ReviewPromptService> reviewPromptServiceProvider =
+    Provider<ReviewPromptService>((Ref ref) => ReviewPromptService());
+
 final FutureProvider<void> appBootstrapProvider = FutureProvider<void>((FutureProviderRef<void> ref) async {
   AppRuntime.firebaseEnabled = await FirebaseBootstrap.initialize();
   const bool integrationTest = bool.fromEnvironment('INTEGRATION_TEST');
@@ -191,28 +221,53 @@ final FutureProvider<void> appBootstrapProvider = FutureProvider<void>((FuturePr
   final AppDatabase database = await AppDatabase.open();
   AppRuntime.setDatabase(database);
 
-  await ref.read(themeModeControllerProvider.notifier).load();
-  await ref.read(verseBackgroundControllerProvider.notifier).load();
-  await ref.read(onboardingControllerProvider.notifier).load();
-  await ref.read(readerSettingsControllerProvider.notifier).load();
-  // Apply the saved TTS engine preference (engine scan runs lazily in bg).
-  await ref
-      .read(ttsServiceProvider)
-      .setPreferredEngine(await ref.read(localStorageServiceProvider).getTtsEngine());
+  // Load independent local preference controllers in parallel for faster boot.
+  await Future.wait<void>(<Future<void>>[
+    ref.read(themeModeControllerProvider.notifier).load(),
+    ref.read(appLanguageControllerProvider.notifier).load(),
+    ref.read(verseBackgroundControllerProvider.notifier).load(),
+    ref.read(onboardingControllerProvider.notifier).load(),
+    ref.read(readerSettingsControllerProvider.notifier).load(),
+  ]);
+  // Apply the saved TTS engine preference in the background so probing
+  // OEM/Google TTS engines on cold boot never stalls the splash screen.
+  unawaited(
+    ref.read(localStorageServiceProvider).getTtsEngine().then(
+          (String? engine) => ref.read(ttsServiceProvider).setPreferredEngine(engine),
+        ),
+  );
   await ref.read(authControllerProvider.notifier).initialize();
 
   final NotificationService notifications = ref.read(notificationServiceProvider);
-  await notifications.initialize(requestPermission: !integrationTest);
-  final LocalStorageService storage = ref.read(localStorageServiceProvider);
-  if (await storage.getReminderEnabled()) {
-    final (int h, int m) = await storage.getReminderTime();
-    await notifications.scheduleDailyVerseReminderAt(hour: h, minute: m);
-  }
-  await notifications.scheduleChurchCourtesyReminder();
+  unawaited(() async {
+    try {
+      // Defer Android 13+ notification permission until after the user's first
+      // meaningful action (or when toggling reminders on in Settings).
+      await notifications.initialize(
+        requestPermission: false,
+        onNotificationTap: (String payload) {
+          ref.read(analyticsServiceProvider).logNotificationOpened(payload: payload);
+          ref.read(pendingNotificationRouteProvider.notifier).state = payload;
+        },
+      );
+      final String? launchPayload = notifications.consumePendingLaunchPayload();
+      if (launchPayload != null) {
+        ref.read(analyticsServiceProvider).logNotificationOpened(payload: launchPayload);
+        ref.read(pendingNotificationRouteProvider.notifier).state = launchPayload;
+      }
+      final LocalStorageService storage = ref.read(localStorageServiceProvider);
+      if (await storage.getReminderEnabled()) {
+        final (int h, int m) = await storage.getReminderTime();
+        await notifications.scheduleDailyVerseReminderAt(hour: h, minute: m);
+      }
+      await notifications.scheduleChurchCourtesyReminder();
+    } catch (_) {}
+  }());
 
   if (!integrationTest) {
-    await ref.read(purchaseServiceProvider).initialize();
-    // Ads/UMP must not block first frame — consent can hang on emulators.
+    // Play Billing and Ads/UMP must not block first frame on cold start or
+    // offline/emulator devices without Play Store sign-in.
+    unawaited(ref.read(purchaseServiceProvider).initialize());
     unawaited(ref.read(adServiceProvider).initialize());
   }
 });
