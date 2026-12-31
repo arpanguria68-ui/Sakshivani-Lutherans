@@ -84,6 +84,12 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
+                              const SizedBox(height: 16),
+                              FilledButton.icon(
+                                onPressed: () => context.go('/tab/songs'),
+                                icon: const Icon(Icons.music_note_rounded),
+                                label: Text(s.isHi ? 'गीत देखें' : 'Browse songs'),
+                              ),
                             ],
                           ),
                         ),
@@ -105,8 +111,8 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                             children: <Widget>[
                               Image.asset(
                                 isSong
-                                    ? 'assets/3d-icons/musical_note.png'
-                                    : 'assets/3d-icons/holy_bible.png',
+                                    ? 'assets/3d-icons/musical_note.webp'
+                                    : 'assets/3d-icons/holy_bible.webp',
                                 width: 32,
                                 height: 32,
                                 fit: BoxFit.contain,

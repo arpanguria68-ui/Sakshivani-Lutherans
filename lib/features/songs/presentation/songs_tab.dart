@@ -50,9 +50,12 @@ class _SongsTabState extends ConsumerState<SongsTab> {
 
   void _onQueryChanged(String value) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 200), () {
+    _debounce = Timer(const Duration(milliseconds: 300), () {
       if (!mounted) return;
-      setState(() => _query = value.trim());
+      final String next = value.trim();
+      if (next != _query) {
+        setState(() => _query = next);
+      }
     });
   }
 
