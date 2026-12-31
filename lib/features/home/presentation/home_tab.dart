@@ -1,21 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:intl/intl.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
 import '../../../data/models/bible_verse.dart';
 import '../../../data/repositories/planner_repository.dart';
 import '../../../data/repositories/progress_repository.dart';
 import '../../auth/domain/auth_state.dart';
+import '../../learn/data/companion_repository.dart';
+import '../../onboarding/presentation/widgets/awassi_sheep_mascot.dart';
 import '../domain/verse_background_settings.dart';
 import '../../planner/domain/reading_plan.dart';
 import '../../planner/presentation/planner_screen.dart';
+import '../../share/presentation/verse_share_sheet.dart';
 import '../../weather/presentation/weather_card.dart';
 import '../../../services/church_courtesy_service.dart';
 import '../../../shared/widgets/ad_banner.dart';
 import '../../../shared/widgets/editorial.dart';
 import '../../../shared/widgets/glass_card.dart';
+import '../../../shared/widgets/loading_skeleton.dart';
+import '../../../shared/widgets/sakshi_openrive_elements.dart';
 import '../../../shared/widgets/section_heading.dart';
 
 class HomeTab extends ConsumerStatefulWidget {
@@ -104,28 +111,19 @@ class _HomeTabState extends ConsumerState<HomeTab> {
     final AsyncValue<ProgressStats> stats = ref.watch(progressStatsProvider);
     final AsyncValue<ActivePlan?> activePlan = ref.watch(activePlanProvider);
     final AuthState authState = ref.watch(authControllerProvider);
+    final CompanionState companion = ref.watch(companionControllerProvider);
+    final AppStrings s = ref.watch(appStringsProvider);
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
 
     return SafeArea(
       child: ListView(
+        key: const PageStorageKey<String>('home_tab_scroll'),
         padding: const EdgeInsets.fromLTRB(0, 0, 0, 120),
         children: <Widget>[
           // ── Hero verse plate ──────────────────────────────────────────
           dailyVerse.when(
-            loading: () => const AspectRatio(
-              aspectRatio: 21 / 12,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    CircularProgressIndicator(),
-                    SizedBox(height: 12),
-                    Text('बाइबल डेटा डाउनलोड हो रहा है…'),
-                  ],
-                ),
-              ),
-            ),
+            loading: () => VerseHeroSkeleton(caption: s.bibleDownloading),
             error: (_, _) => const SizedBox.shrink(),
             data: (BibleVerse? verse) {
               if (verse == null) {
@@ -140,14 +138,14 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                           const Icon(Icons.cloud_download_outlined, size: 36),
                           const SizedBox(height: 12),
                           Text(
-                            'आज का वचन लोड नहीं हो सका',
+                            s.dailyVerseError,
                             textAlign: TextAlign.center,
                             style: text.titleMedium,
                           ),
                           const SizedBox(height: 8),
                           TextButton(
                             onPressed: () => context.go('/tab/bible'),
-                            child: const Text('बाइबल टैब में पुनः प्रयास करें'),
+                            child: Text(s.retryInBibleTab),
                           ),
                         ],
                       ),
@@ -155,12 +153,18 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                   ),
                 );
               }
+              final ProgressStats? st = stats.valueOrNull;
+              final double glow = st == null
+                  ? 0.28
+                  : (0.28 + (st.isTodayLogged ? 0.24 : 0.0) + (st.currentStreak.clamp(0, 14) * 0.02))
+                      .clamp(0.28, 0.85);
               return VersePlate(
-                eyebrow: 'आज का वचन',
+                eyebrow: s.todaysVerse,
                 quote: verse.text,
                 onTap: () => context.go('/tab/bible'),
                 accentSrc: 'assets/3d-icons/dove_bird.png',
                 backgroundSrc: bgSettings.resolve(DateTime.now()),
+                glowIntensity: glow,
               );
             },
           ),
@@ -181,13 +185,26 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Share',
-                      onPressed: () => Share.share('${verse.reference}\n${verse.text}'),
+                      tooltip: s.shareStatusTooltip,
+                      onPressed: () async {
+                        final BibleVerse? alt = await ref
+                            .read(bibleRepositoryProvider)
+                            .getCounterpartVerse(verse);
+                        if (!context.mounted) return;
+                        showVerseShareSheet(
+                          context,
+                          quote: verse.text,
+                          secondaryQuote: alt?.text,
+                          reference: verse.reference,
+                          backgroundAsset: bgSettings.resolve(DateTime.now()),
+                        );
+                      },
                       icon: const Icon(Icons.share_outlined, size: 18),
                     ),
                     IconButton(
-                      tooltip: 'Favorite',
+                      tooltip: s.favoriteTooltip,
                       onPressed: () async {
+                        HapticFeedback.lightImpact();
                         final ScaffoldMessengerState messenger =
                             ScaffoldMessenger.of(context);
                         await ref.read(favoritesRepositoryProvider).toggleFavorite(
@@ -196,7 +213,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                             );
                         if (!mounted) return;
                         messenger.showSnackBar(
-                          const SnackBar(content: Text('Daily verse favorite updated')),
+                          SnackBar(content: Text(s.verseSavedMsg)),
                         );
                       },
                       icon: const Icon(Icons.favorite_border, size: 18),
@@ -223,16 +240,11 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            _greeting(),
+                            _editorialDateLabel(DateTime.now(), isHi: s.isHi),
                             style: text.headlineSmall?.copyWith(
-                              fontStyle: FontStyle.italic,
+                              fontStyle: s.isHi ? FontStyle.normal : FontStyle.italic,
                               color: colors.primary,
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'गीत • वचन • धर्मशिक्षा • यात्रा',
-                            style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -244,11 +256,20 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                         final ReadingPlan rp = ReadingPlans.build(plan.planKey);
                         final int day = PlannerRepository.currentDayIndex(plan.startDate)
                             .clamp(0, rp.totalDays - 1);
-                        final double progress =
+                        final int remaining = (rp.totalDays - (day + 1)).clamp(0, rp.totalDays);
+                        final double rawProgress =
                             rp.totalDays == 0 ? 0 : (day + 1) / rp.totalDays;
+                        final double progress = rawProgress < 0.08 ? 0.08 : rawProgress;
+                        final String valueLabel = remaining == 0
+                            ? s.doneLabel
+                            : (rawProgress >= 0.5 ? s.leftLabel(remaining) : '${(rawProgress * 100).round()}%');
                         return Expanded(
                           flex: 2,
-                          child: ThinProgressLine(label: 'पठन प्रगति', value: progress),
+                          child: ThinProgressLine(
+                            label: s.readingProgress,
+                            value: progress,
+                            valueLabel: valueLabel,
+                          ),
                         );
                       },
                       orElse: () => const SizedBox.shrink(),
@@ -256,9 +277,34 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                const WeatherCard(),
-                const SizedBox(height: 14),
+                stats.maybeWhen(
+                  data: (ProgressStats value) => _DailyDevotionCard(
+                    stats: value,
+                    strings: s,
+                    onMarkPrayed: () async {
+                      final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+                      HapticFeedback.lightImpact();
+                      await ref.read(progressRepositoryProvider).upsertPrayerLog(
+                            date: DateTime.now(),
+                            count: 1,
+                            notes: 'Daily devotion',
+                          );
+                      await ref.read(companionControllerProvider.notifier).recordPrayerLogged();
+                      await ref.read(analyticsServiceProvider).logPrayerLogged(count: 1);
+                      await ref.read(notificationServiceProvider).requestPermissionIfNeeded();
+                      ref.invalidate(progressStatsProvider);
+                      if (!mounted) return;
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(s.prayerRecordedMsg)),
+                      );
+                    },
+                  ),
+                  orElse: () => const SizedBox.shrink(),
+                ),
+                const SizedBox(height: 12),
                 const _TodayReadingCard(),
+                const SizedBox(height: 12),
+                const _WeeklySundayCard(),
               ],
             ),
           ),
@@ -266,7 +312,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
           const SizedBox(height: 28),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: const SectionHeading(title: 'त्वरित पहुँच', subtitle: 'Quick access'),
+            child: SectionHeading(title: s.quickAccess),
           ),
           const SizedBox(height: 14),
           Padding(
@@ -278,10 +324,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                     Expanded(
                       child: BentoCard(
                         claySrc: 'assets/3d-icons/musical_note.png',
-                        title: 'गीत पुस्तक',
-                        description: '353 हिंदी + 660 मुंडारी भजन',
-                        footerLabel: 'Songs',
-                        actionLabel: 'Open',
+                        title: s.songsBookTitle,
+                        description: s.songsBookDesc,
+                        footerLabel: s.songsFooter,
+                        actionLabel: s.actionOpen,
                         onTap: () => context.go('/tab/songs'),
                         accent: true,
                       ),
@@ -290,10 +336,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                     Expanded(
                       child: BentoCard(
                         claySrc: 'assets/3d-icons/holy_bible.png',
-                        title: 'धर्मशिक्षा',
-                        description: 'Study pages & catechism',
-                        footerLabel: 'Catechism',
-                        actionLabel: 'Study',
+                        title: s.catechismTitle,
+                        description: s.catechismDesc,
+                        footerLabel: s.catechismTitle,
+                        actionLabel: s.actionStudy,
                         onTap: () => context.push('/catechism'),
                       ),
                     ),
@@ -305,10 +351,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                     Expanded(
                       child: BentoCard(
                         claySrc: 'assets/3d-icons/journal_notebook.png',
-                        title: 'पठन योजना',
-                        description: 'Bible reading plans & streaks',
-                        footerLabel: 'Planner',
-                        actionLabel: 'Plan',
+                        title: s.plannerTitle,
+                        description: s.plannerDesc,
+                        footerLabel: s.plannerFooter,
+                        actionLabel: s.actionPlan,
                         onTap: () => context.push('/planner'),
                         accent: true,
                         iconColor: colors.secondary,
@@ -318,10 +364,10 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                     Expanded(
                       child: BentoCard(
                         claySrc: 'assets/3d-icons/christian_cross.png',
-                        title: 'बाइबल प्रश्नोत्तरी',
-                        description: 'Test and learn scripture',
-                        footerLabel: 'Quiz',
-                        actionLabel: 'Play',
+                        title: s.quizTitle,
+                        description: s.quizDesc,
+                        footerLabel: s.quizFooter,
+                        actionLabel: s.actionPlay,
                         onTap: () => context.push('/quiz'),
                       ),
                     ),
@@ -334,40 +380,18 @@ class _HomeTabState extends ConsumerState<HomeTab> {
           const SizedBox(height: 28),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: const SectionHeading(title: 'यात्रा', subtitle: 'Journey snapshot'),
+            child: SectionHeading(title: s.journeyHeading),
           ),
           const SizedBox(height: 14),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: stats.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => const Text('Progress unavailable right now.'),
-              data: (ProgressStats value) => Row(
-                children: <Widget>[
-                  Expanded(
-                    child: _StatCard(
-                      label: 'Streak',
-                      value: '${value.currentStreak}',
-                      icon: Icons.local_fire_department_outlined,
-                    ),
-                  ),
-                  const SizedBox(width: 1),
-                  Expanded(
-                    child: _StatCard(
-                      label: 'Prayer Count',
-                      value: '${value.totalPrayerCount}',
-                      icon: Icons.self_improvement_outlined,
-                    ),
-                  ),
-                  const SizedBox(width: 1),
-                  Expanded(
-                    child: _StatCard(
-                      label: 'Prayer Days',
-                      value: '${value.totalPrayerDays}',
-                      icon: Icons.calendar_month_outlined,
-                    ),
-                  ),
-                ],
+              loading: () => const ContinuityStripSkeleton(),
+              error: (_, _) => Text(s.progressUnavailable),
+              data: (ProgressStats value) => _ContinuityStrip(
+                stats: value,
+                strings: s,
+                onTap: () => context.go('/tab/journey'),
               ),
             ),
           ),
@@ -381,6 +405,7 @@ class _HomeTabState extends ConsumerState<HomeTab> {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                 child: _SyncNudgeCard(
                   streak: value.currentStreak,
+                  strings: s,
                   onSignIn: () => context.push('/auth'),
                   onDismiss: () => setState(() => _syncNudgeDismissed = true),
                 ),
@@ -388,19 +413,109 @@ class _HomeTabState extends ConsumerState<HomeTab> {
             },
             orElse: () => const SizedBox.shrink(),
           ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: GlassCard(
+              onTap: () => context.push('/learn'),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: <Widget>[
+                  AwassiSheepMascot(
+                    mood: companion.isRestingToday(DateTime.now())
+                        ? SheepMood.sleep
+                        : SheepMood.idle,
+                    size: 46,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                s.isHi ? 'सीखें' : 'Learn',
+                                style: text.titleMedium,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: colors.primary.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(100),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.auto_awesome_rounded,
+                                    size: 13,
+                                    color: colors.primary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '${companion.sparks}',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      fontFeatures: const <FontFeature>[
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                      color: colors.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          s.isHi
+                              ? '${companion.stageTitle(isHi: true)} — दिन ${companion.day7BridgeCount}/7'
+                              : '${companion.stageTitle(isHi: false)} — Day ${companion.day7BridgeCount}/7',
+                          style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: GlassCard(
+              onTap: () => context.push('/favorites'),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Row(
+                children: <Widget>[
+                  Icon(Icons.favorite_outline, size: 20, color: colors.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(s.savedVersesAndSongs, style: text.titleMedium),
+                  ),
+                  Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: WeatherCard(),
+          ),
           const SizedBox(height: 16),
           const AdBannerWidget(),
         ],
       ),
     );
-  }
-
-  String _greeting() {
-    final int hour = DateTime.now().hour;
-    if (hour < 5) return 'शुभ रात्रि';
-    if (hour < 12) return 'सुप्रभात';
-    if (hour < 17) return 'नमस्ते';
-    return 'शुभ संध्या';
   }
 }
 
@@ -425,6 +540,7 @@ class _TodayReadingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<ActivePlan?> active = ref.watch(activePlanProvider);
+    final AppStrings s = ref.watch(appStringsProvider);
     final TextTheme text = Theme.of(context).textTheme;
 
     return active.when(
@@ -442,9 +558,9 @@ class _TodayReadingCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text('Start a reading plan',
+                      Text(s.startReadingPlan,
                           style: text.titleMedium?.copyWith(fontStyle: FontStyle.italic)),
-                      Text('Daily Bible readings with progress', style: text.bodySmall),
+                      Text(s.startReadingPlanSub, style: text.bodySmall),
                     ],
                   ),
                 ),
@@ -465,11 +581,11 @@ class _TodayReadingCard extends ConsumerWidget {
                 children: <Widget>[
                   const Icon(Icons.event_available_outlined, size: 18),
                   const SizedBox(width: 6),
-                  Text("Today's reading · Day ${day + 1}", style: text.titleMedium),
+                  Text(s.todaysReadingDay(day + 1), style: text.titleMedium),
                 ],
               ),
               const SizedBox(height: 6),
-              Text(rp.days[day].label('hi'),
+              Text(rp.days[day].label(s.isHi ? 'hi' : 'en'),
                   style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
               Text(rp.title, style: text.bodySmall),
@@ -490,11 +606,13 @@ class _TodayReadingCard extends ConsumerWidget {
 class _SyncNudgeCard extends StatelessWidget {
   const _SyncNudgeCard({
     required this.streak,
+    required this.strings,
     required this.onSignIn,
     required this.onDismiss,
   });
 
   final int streak;
+  final AppStrings strings;
   final VoidCallback onSignIn;
   final VoidCallback onDismiss;
 
@@ -504,27 +622,27 @@ class _SyncNudgeCard extends StatelessWidget {
     return GlassCard(
       child: Row(
         children: <Widget>[
-          Icon(Icons.local_fire_department, color: colors.primary),
+          Icon(Icons.cloud_upload_outlined, color: colors.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  '$streak-day streak — don\'t lose it',
+                  strings.syncNudgeTitle(streak),
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Sign in to back up your streak, favorites, and reflections.',
+                  strings.syncNudgeSub,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
             ),
           ),
-          TextButton(onPressed: onSignIn, child: const Text('Sign in')),
+          TextButton(onPressed: onSignIn, child: Text(strings.signIn)),
           IconButton(
-            tooltip: 'Dismiss',
+            tooltip: strings.dismiss,
             icon: const Icon(Icons.close, size: 18),
             onPressed: onDismiss,
           ),
@@ -534,31 +652,208 @@ class _SyncNudgeCard extends StatelessWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
-
-  final String label;
-  final String value;
-  final IconData icon;
+class _WeeklySundayCard extends ConsumerWidget {
+  const _WeeklySundayCard();
 
   @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings s = ref.watch(appStringsProvider);
+    final bool isSunday = DateTime.now().weekday == DateTime.sunday;
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+
     return GlassCard(
-      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(icon, size: 18, color: colors.primary),
+          Row(
+            children: <Widget>[
+              OpenRiveChurchSteeple(size: 38, sundayActive: isSunday),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  isSunday ? s.todayWorshipSetTitle : s.sundaySetTitle,
+                  style: text.titleMedium,
+                ),
+              ),
+              Text(
+                isSunday ? s.sundayLabel : s.weeklyLabel,
+                style: TextStyle(
+                  fontSize: 11,
+                  letterSpacing: 1.0,
+                  fontWeight: FontWeight.w600,
+                  color: colors.primary,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
-          Text(value, style: text.headlineSmall?.copyWith(fontStyle: FontStyle.italic)),
-          const SizedBox(height: 2),
-          EyebrowLabel(label, fontSize: 9),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: <Widget>[
+              ActionChip(
+                avatar: const Icon(Icons.menu_book_outlined, size: 16),
+                label: Text(s.isHi ? 'भजन संहिता 23' : 'Psalm 23'),
+                onPressed: () => context.push('/bible/read/${s.isHi ? 'hi' : 'en'}/18/22'),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.music_note_outlined, size: 16),
+                label: Text(s.isHi ? 'गीत 1' : 'Geet 1'),
+                onPressed: () => context.push('/song/sakshivani/1'),
+              ),
+              ActionChip(
+                avatar: const Icon(Icons.auto_stories_outlined, size: 16),
+                label: Text(s.catechismTitle),
+                onPressed: () => context.push('/catechism'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DailyDevotionCard extends StatelessWidget {
+  const _DailyDevotionCard({
+    required this.stats,
+    required this.strings,
+    required this.onMarkPrayed,
+  });
+
+  final ProgressStats stats;
+  final AppStrings strings;
+  final VoidCallback onMarkPrayed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+
+    if (stats.isTodayLogged) {
+      return GlassCard(
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.check_circle_outline, color: colors.primary, size: 22),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(strings.devotionCompleteTitle, style: text.titleMedium),
+                  Text(
+                    strings.devotionCompleteSub,
+                    style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return GlassCard(
+      onTap: onMarkPrayed,
+      child: Row(
+        children: <Widget>[
+          const OpenRiveEveningCandle(size: 34),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(strings.markPrayerTitle, style: text.titleMedium),
+                Text(
+                  strings.markPrayerSub(stats.currentStreak),
+                  style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.add_circle_outline, color: colors.primary),
+        ],
+      ),
+    );
+  }
+}
+
+String _editorialDateLabel(DateTime now, {required bool isHi}) {
+  if (!isHi) {
+    return DateFormat('EEEE, d MMM').format(now);
+  }
+  const List<String> hiDays = <String>[
+    'सोमवार',
+    'मंगलवार',
+    'बुधवार',
+    'गुरुवार',
+    'शुक्रवार',
+    'शनिवार',
+    'रविवार',
+  ];
+  const List<String> hiMonths = <String>[
+    'जन',
+    'फ़र',
+    'मार्च',
+    'अप्रै',
+    'मई',
+    'जून',
+    'जुल',
+    'अग',
+    'सित',
+    'अक्टू',
+    'नव',
+    'दिस',
+  ];
+  return '${hiDays[now.weekday - 1]}, ${now.day} ${hiMonths[now.month - 1]}';
+}
+
+class _ContinuityStrip extends StatelessWidget {
+  const _ContinuityStrip({
+    required this.stats,
+    required this.strings,
+    required this.onTap,
+  });
+
+  final ProgressStats stats;
+  final AppStrings strings;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    final String rhythmLabel = stats.graceDaysUsed > 0
+        ? strings.graceDayActive
+        : stats.isTodayLogged
+            ? strings.loggedToday
+            : strings.readyForToday;
+
+    return GlassCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.auto_stories_outlined, size: 22, color: colors.primary),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  strings.continuityTitle(stats.currentStreak, rhythmLabel),
+                  style: text.titleMedium,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  strings.continuitySub(stats.totalPrayerCount, stats.totalPrayerDays),
+                  style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
         ],
       ),
     );

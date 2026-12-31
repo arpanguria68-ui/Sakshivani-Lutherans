@@ -154,6 +154,7 @@ class _SongsTabState extends ConsumerState<SongsTab> {
           return const Center(child: Text('No songs available.'));
         }
         return ListView.separated(
+          key: PageStorageKey<String>('songs_list_$_book'),
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
           itemCount: items.length,
           separatorBuilder: (_, __) => const SizedBox(height: 8),
@@ -191,6 +192,7 @@ class _SongsTabState extends ConsumerState<SongsTab> {
           );
         }
         return ListView.separated(
+          key: PageStorageKey<String>('songs_search_$_book'),
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
           itemCount: hits.length,
           separatorBuilder: (_, __) => const SizedBox(height: 8),

@@ -278,6 +278,7 @@ class _CatechismScreenState extends ConsumerState<CatechismScreen> {
                       return FocusTraversalGroup(
                         policy: ReadingOrderTraversalPolicy(),
                         child: ListView.separated(
+                        key: const PageStorageKey<String>('catechism_list_scroll'),
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
                           itemCount: filtered.length,
                           separatorBuilder: (_, __) => const SizedBox(height: 10),
