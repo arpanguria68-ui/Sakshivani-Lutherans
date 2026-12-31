@@ -77,26 +77,40 @@ class FavoritesRepository {
     );
   }
 
-  /// Merge favorites pulled from Firestore into the local DB — restores
-  /// favorites on a new device/reinstall. Skips ones already present
-  /// locally; does not re-enqueue a sync push.
+  /// Merge favorites pulled from Firestore into the local DB in one atomic
+  /// transaction (1 pre-fetch query + batched inserts, zero N+1 lookups).
+  /// Skips ones already present locally; does not re-enqueue a sync push.
   Future<void> mergeFromCloud(List<Map<String, dynamic>> items) async {
-    for (final Map<String, dynamic> item in items) {
-      final String itemType = item['item_type'] as String? ?? '';
-      final String itemRef = item['item_ref'] as String? ?? '';
-      if (itemType.isEmpty || itemRef.isEmpty) continue;
-      if (await isFavorite(itemType: itemType, itemRef: itemRef)) continue;
-      await _database.db.insert(
+    if (items.isEmpty) return;
+    await _database.db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> existingRows = await txn.query(
         'favorites',
-        <String, Object?>{
-          'id': item['id'] as String? ?? _uuid.v4(),
-          'item_type': itemType,
-          'item_ref': itemRef,
-          'created_at':
-              item['created_at'] as String? ?? DateTime.now().toUtc().toIso8601String(),
-        },
-        conflictAlgorithm: ConflictAlgorithm.ignore,
+        columns: <String>['item_type', 'item_ref'],
       );
-    }
+      final Set<String> existingKeys = existingRows
+          .map((Map<String, Object?> r) => '${r['item_type']}::${r['item_ref']}')
+          .toSet();
+
+      final Batch batch = txn.batch();
+      for (final Map<String, dynamic> item in items) {
+        final String itemType = item['item_type'] as String? ?? '';
+        final String itemRef = item['item_ref'] as String? ?? '';
+        if (itemType.isEmpty || itemRef.isEmpty) continue;
+        final String key = '$itemType::$itemRef';
+        if (!existingKeys.add(key)) continue;
+        batch.insert(
+          'favorites',
+          <String, Object?>{
+            'id': item['id'] as String? ?? _uuid.v4(),
+            'item_type': itemType,
+            'item_ref': itemRef,
+            'created_at':
+                item['created_at'] as String? ?? DateTime.now().toUtc().toIso8601String(),
+          },
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
+      }
+      await batch.commit(noResult: true);
+    });
   }
 }

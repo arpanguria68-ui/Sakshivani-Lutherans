@@ -51,27 +51,65 @@ class ReflectionRepository {
     );
   }
 
-  /// Merge reflections pulled from Firestore into the local DB ("cloud
-  /// wins" — overwrites any local row with the same id). Does not
-  /// re-enqueue a sync push; this data already came from the cloud.
+  /// Merge reflections pulled from Firestore into the local DB in a single
+  /// atomic batch ("cloud wins" — overwrites any local row with the same id).
+  /// Does not re-enqueue a sync push; this data already came from the cloud.
   Future<void> mergeFromCloud(List<Map<String, dynamic>> items) async {
-    for (final Map<String, dynamic> item in items) {
-      final String id = item['id'] as String? ?? '';
-      if (id.isEmpty) continue;
-      await _database.db.insert(
-        'reflections',
-        <String, Object?>{
-          'id': id,
-          'text': item['text'] as String? ?? '',
-          'verse': item['verse'] as String? ?? '',
-          'date_iso': item['date_iso'] as String? ?? '',
-          'is_private': (item['is_private'] as bool? ?? true) ? 1 : 0,
-          'synced': 1,
-          'updated_at': item['updated_at'] as String? ?? DateTime.now().toUtc().toIso8601String(),
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-    }
+    if (items.isEmpty) return;
+    await _database.db.transaction((Transaction txn) async {
+      final Batch batch = txn.batch();
+      for (final Map<String, dynamic> item in items) {
+        final String id = item['id'] as String? ?? '';
+        if (id.isEmpty) continue;
+        batch.insert(
+          'reflections',
+          <String, Object?>{
+            'id': id,
+            'text': item['text'] as String? ?? '',
+            'verse': item['verse'] as String? ?? '',
+            'date_iso': item['date_iso'] as String? ?? '',
+            'is_private': (item['is_private'] as bool? ?? true) ? 1 : 0,
+            'synced': 1,
+            'updated_at': item['updated_at'] as String? ?? DateTime.now().toUtc().toIso8601String(),
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  Future<void> updateReflection({
+    required String id,
+    required String text,
+    required String verse,
+    required bool isPrivate,
+  }) async {
+    final DateTime now = DateTime.now();
+    final String updatedAt = now.toUtc().toIso8601String();
+    await _database.db.update(
+      'reflections',
+      <String, Object?>{
+        'text': text,
+        'verse': verse,
+        'is_private': isPrivate ? 1 : 0,
+        'synced': 0,
+        'updated_at': updatedAt,
+      },
+      where: 'id = ?',
+      whereArgs: <Object?>[id],
+    );
+    await _syncQueueRepository.enqueue(
+      type: 'reflection_upsert',
+      payload: <String, dynamic>{
+        'id': id,
+        'text': text,
+        'verse': verse,
+        'date_iso': now.toIso8601String(),
+        'is_private': isPrivate,
+        'updated_at': updatedAt,
+      },
+    );
   }
 
   Future<void> deleteReflection(String id) async {
