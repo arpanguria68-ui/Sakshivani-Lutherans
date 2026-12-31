@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// "The Sacred Gallery" editorial theme — ported from the dashboard-web
 /// prototype: warm cream/clay surfaces, italic serif headlines, softly
@@ -125,6 +126,9 @@ class AppTheme {
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: scheme.onSurface,
+        systemOverlayStyle: brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent)
+            : SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
         titleTextStyle: heading(base.textTheme.headlineSmall).copyWith(
           fontStyle: FontStyle.italic,
           color: scheme.primary,
@@ -192,17 +196,55 @@ class AppTheme {
         thickness: 1,
         space: 1,
       ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: _SakshiPageTransitionsBuilder(),
+          TargetPlatform.iOS: _SakshiPageTransitionsBuilder(),
+          TargetPlatform.linux: _SakshiPageTransitionsBuilder(),
+          TargetPlatform.macOS: _SakshiPageTransitionsBuilder(),
+          TargetPlatform.windows: _SakshiPageTransitionsBuilder(),
+        },
+      ),
+    );
+  }
+}
+
+/// Fast (< 240 ms) fade-and-glide transition that becomes instant when the user
+/// enables reduced motion (`MediaQuery.disableAnimations`).
+class _SakshiPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _SakshiPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final bool reduced = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduced) {
+      return child;
+    }
+    final Animation<double> curved = CurvedAnimation(
+      parent: animation,
+      curve: const Cubic(0.23, 1.0, 0.32, 1.0),
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.03),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
     );
   }
 }
 
 Color _withAlpha(Color color, double opacity) {
-  return Color.fromARGB(
-    (opacity * 255).round(),
-    color.red,
-    color.green,
-    color.blue,
-  );
+  return color.withValues(alpha: opacity);
 }
 
 class AppBackgroundTheme extends ThemeExtension<AppBackgroundTheme> {
