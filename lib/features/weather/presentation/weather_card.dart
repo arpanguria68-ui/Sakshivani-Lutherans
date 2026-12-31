@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
 import '../../../shared/widgets/glass_card.dart';
 import '../domain/weather.dart';
@@ -55,22 +56,23 @@ class _WeatherCardState extends ConsumerState<WeatherCard> {
   }
 
   Future<void> _promptCity() async {
+    final AppStrings s = ref.read(appStringsProvider);
     final TextEditingController controller = TextEditingController();
     final String? city = await showDialog<String>(
       context: context,
       builder: (BuildContext context) => AlertDialog(
-        title: const Text('Set your city'),
+        title: Text(s.weatherSetCityTitle),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'e.g. Ranchi'),
+          decoration: InputDecoration(hintText: s.weatherCityHint),
           onSubmitted: (v) => Navigator.of(context).pop(v.trim()),
         ),
         actions: <Widget>[
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(s.cancel)),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Set'),
+            child: Text(s.weatherSetBtn),
           ),
         ],
       ),
@@ -92,6 +94,7 @@ class _WeatherCardState extends ConsumerState<WeatherCard> {
 
   @override
   Widget build(BuildContext context) {
+    final AppStrings s = ref.watch(appStringsProvider);
     final TextTheme text = Theme.of(context).textTheme;
     final ColorScheme colors = Theme.of(context).colorScheme;
 
@@ -113,13 +116,13 @@ class _WeatherCardState extends ConsumerState<WeatherCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text('Weather unavailable', style: text.titleMedium),
+                  Text(s.weatherUnavailable, style: text.titleMedium),
                   Text(
                     _error == WeatherError.locationDenied
-                        ? 'Location denied — tap to set a city'
+                        ? s.weatherLocationDenied
                         : _error == WeatherError.locationOff
-                            ? 'Location is off — tap to set a city'
-                            : 'Tap to set a city',
+                            ? s.weatherLocationOff
+                            : s.weatherTapSetCity,
                     style: text.bodySmall,
                   ),
                 ],
@@ -160,7 +163,7 @@ class _WeatherCardState extends ConsumerState<WeatherCard> {
             ),
           ),
           IconButton(
-            tooltip: 'Change city',
+            tooltip: s.weatherChangeCityTooltip,
             icon: const Icon(Icons.edit_location_alt_outlined),
             onPressed: _promptCity,
           ),

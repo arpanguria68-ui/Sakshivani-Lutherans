@@ -148,6 +148,8 @@ class _SongReaderScreenState extends ConsumerState<SongReaderScreen> {
             settings: settings,
             palette: palette,
             activeLine: _activeLine,
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
+            scrollKey: 'song:${widget.book}:${widget.songId}',
           );
 
           final Widget content = Column(
@@ -162,12 +164,21 @@ class _SongReaderScreenState extends ConsumerState<SongReaderScreen> {
               : AppBackdrop(child: content);
         },
       ),
-      floatingActionButton: _PlaybackBar(
-        isPlaying: _isPlaying,
-        onPlayPause: () => _togglePlay(settings),
-        onStop: _stop,
-        paper: settings.isPaperSurface,
-        palette: palette,
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+          child: Center(
+            heightFactor: 1.0,
+            child: _PlaybackBar(
+              isPlaying: _isPlaying,
+              onPlayPause: () => _togglePlay(settings),
+              onStop: _stop,
+              paper: settings.isPaperSurface,
+              palette: palette,
+            ),
+          ),
+        ),
       ),
     );
   }

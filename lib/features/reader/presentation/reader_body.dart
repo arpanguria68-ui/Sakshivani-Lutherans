@@ -20,6 +20,7 @@ class ReaderBody extends StatefulWidget {
     required this.palette,
     this.activeLine,
     this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 24),
+    this.scrollKey,
   });
 
   final List<String> lines;
@@ -27,19 +28,43 @@ class ReaderBody extends StatefulWidget {
   final ReaderPalette palette;
   final int? activeLine;
   final EdgeInsets padding;
+  /// Optional key for preserving scroll offset across Back and reopen.
+  final String? scrollKey;
 
   @override
   State<ReaderBody> createState() => _ReaderBodyState();
 }
 
 class _ReaderBodyState extends State<ReaderBody> {
+  static final Map<String, double> _savedScrollOffsets = <String, double>{};
+
   final PageController _pageController = PageController();
-  final ScrollController _scrollController = ScrollController();
+  late final ScrollController _scrollController;
   final Map<int, GlobalKey> _lineKeys = <int, GlobalKey>{};
   final AudioPlayer _pagePlayer = AudioPlayer(playerId: 'page_turn')
     ..setReleaseMode(ReleaseMode.stop);
   List<List<int>> _pages = <List<int>>[];
   int _currentPage = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final String? key = widget.scrollKey;
+    final double initial = key != null ? (_savedScrollOffsets[key] ?? 0) : 0;
+    _scrollController = ScrollController(initialScrollOffset: initial);
+    if (key != null) {
+      _scrollController.addListener(_persistScrollOffset);
+    }
+  }
+
+  void _persistScrollOffset() {
+    final String? key = widget.scrollKey;
+    if (key == null || !_scrollController.hasClients) return;
+    if (_savedScrollOffsets.length >= 100 && !_savedScrollOffsets.containsKey(key)) {
+      _savedScrollOffsets.remove(_savedScrollOffsets.keys.first);
+    }
+    _savedScrollOffsets[key] = _scrollController.offset;
+  }
 
   void _onPageTurned(int page) {
     setState(() => _currentPage = page);
@@ -65,6 +90,16 @@ class _ReaderBodyState extends State<ReaderBody> {
         });
       }
     }
+    if (widget.scrollKey != old.scrollKey && _scrollController.hasClients) {
+      final double target =
+          widget.scrollKey != null ? (_savedScrollOffsets[widget.scrollKey!] ?? 0) : 0;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scrollController.hasClients) {
+          final double max = _scrollController.position.maxScrollExtent;
+          _scrollController.jumpTo(target.clamp(0.0, max));
+        }
+      });
+    }
     if (widget.activeLine != old.activeLine && widget.activeLine != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _revealActiveLine());
     }
@@ -72,6 +107,7 @@ class _ReaderBodyState extends State<ReaderBody> {
 
   @override
   void dispose() {
+    _scrollController.removeListener(_persistScrollOffset);
     _pageController.dispose();
     _scrollController.dispose();
     _pagePlayer.dispose();

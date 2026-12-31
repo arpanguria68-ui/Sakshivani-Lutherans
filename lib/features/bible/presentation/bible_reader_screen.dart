@@ -388,6 +388,7 @@ class _BibleReaderScreenState extends ConsumerState<BibleReaderScreen> {
             settings: settings,
             palette: palette,
             activeLine: _activeLine,
+            scrollKey: 'bible:$_language:$_book:$_chapter',
           );
         },
       ),
@@ -435,6 +436,7 @@ class _ChapterNavBar extends StatelessWidget {
     final Color bg = paper ? palette.background : colors.surface;
     final Color fg = paper ? palette.text : colors.onSurface;
     return SafeArea(
+      top: false,
       child: Container(
         decoration: BoxDecoration(
           color: bg,
@@ -455,6 +457,7 @@ class _ChapterNavBar extends StatelessWidget {
             ),
             Expanded(
               child: Center(
+                heightFactor: 1.0,
                 child: TextButton.icon(
                   onPressed: markedDone ? null : onMarkDone,
                   icon: Icon(
@@ -464,6 +467,8 @@ class _ChapterNavBar extends StatelessWidget {
                   ),
                   label: Text(
                     markedDone ? s.markedReadLabel : s.markReadLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: markedDone ? colors.primary : fg,
                       fontWeight: FontWeight.w600,

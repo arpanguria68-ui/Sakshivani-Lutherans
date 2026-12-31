@@ -37,7 +37,8 @@ void main() {
     expect(find.byType(AwassiSheepMascot), findsOneWidget);
     expect(find.text('साक्षी वाणी'), findsOneWidget);
     expect(find.text('Sakshi Vani'), findsOneWidget);
-    expect(find.text('Preparing your hymns & scripture…'), findsOneWidget);
+    expect(find.text('भजन और वचन तैयार हो रहे हैं…'), findsOneWidget);
+    expect(find.text('Preparing your hymns & scripture…'), findsNothing);
 
     await tester.pumpWidget(
       _wrap(

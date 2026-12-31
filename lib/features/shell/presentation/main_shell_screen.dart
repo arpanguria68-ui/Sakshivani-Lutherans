@@ -210,33 +210,46 @@ class _ClayNavBar extends StatelessWidget {
               button: true,
               selected: selected,
               label: items[i].label,
-              child: GestureDetector(
+              child: InkWell(
                 onTap: () => onSelect(i),
-                behavior: HitTestBehavior.opaque,
-                child: AnimatedScale(
-                  duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
-                  curve: Curves.easeOutBack,
-                  scale: selected ? 1.07 : 1.0,
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                borderRadius: BorderRadius.circular(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 56, minHeight: 48),
+                  child: AnimatedContainer(
+                    duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: <Color>[Color(0xFFC26040), _primary],
-                      ),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: _primary.withValues(alpha: selected ? 0.46 : 0.34),
-                          blurRadius: selected ? 15 : 10,
-                          offset: const Offset(0, 4),
+                      color: selected
+                          ? active.withValues(alpha: isDark ? 0.18 : 0.12)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: selected ? _primary : _primary.withValues(alpha: isDark ? 0.24 : 0.14),
+                          ),
+                          child: Icon(
+                            selected ? items[i].activeIcon : items[i].icon,
+                            color: selected ? Colors.white : active,
+                            size: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        EyebrowLabel(
+                          items[i].label,
+                          fontSize: 11,
+                          color: selected ? active : inactive,
                         ),
                       ],
                     ),
-                    child: Icon(selected ? items[i].activeIcon : items[i].icon, color: Colors.white, size: 22),
                   ),
                 ),
               ),

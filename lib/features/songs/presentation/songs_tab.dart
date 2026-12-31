@@ -108,14 +108,14 @@ class _SongsTabState extends ConsumerState<SongsTab> {
                   controller: _searchController,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search songs… (e.g. yeeshu, prabhu, आराधना)',
+                    hintText: s.songsSearchHint,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         VoiceSearchMicButton(
                           language: 'hi',
-                          tooltip: 'Voice search songs',
+                          tooltip: s.voiceSearchSongsTooltip,
                           onTranscript: (String spoken) {
                             final VoiceIntent intent = VoiceIntentParser.parse(spoken);
                             if (intent.route != null && intent.route!.startsWith('/song/')) {
@@ -127,7 +127,11 @@ class _SongsTabState extends ConsumerState<SongsTab> {
                           },
                         ),
                         if (_searchController.text.isNotEmpty)
-                          IconButton(onPressed: _clear, icon: const Icon(Icons.close)),
+                          IconButton(
+                            tooltip: s.catechismClearSearch,
+                            onPressed: _clear,
+                            icon: const Icon(Icons.close),
+                          ),
                       ],
                     ),
                   ),
@@ -148,13 +152,14 @@ class _SongsTabState extends ConsumerState<SongsTab> {
   }
 
   Widget _buildBrowseList(Set<String> favoriteIds) {
+    final AppStrings s = ref.watch(appStringsProvider);
     final AsyncValue<List<Song>> songs = ref.watch(songsProvider((book: _book, query: '')));
     return songs.when(
       loading: () => const SongListSkeleton(),
       error: (Object e, StackTrace _) => Center(child: Text(friendlyErrorMessage(e, fallback: 'Could not load songs. Please try again.'))),
       data: (List<Song> items) {
         if (items.isEmpty) {
-          return const Center(child: Text('No songs available.'));
+          return Center(child: Text(s.noSongsAvailable));
         }
         return ListView.separated(
           key: PageStorageKey<String>('songs_list_$_book'),
@@ -177,6 +182,7 @@ class _SongsTabState extends ConsumerState<SongsTab> {
   }
 
   Widget _buildSearchResults(Set<String> favoriteIds) {
+    final AppStrings s = ref.watch(appStringsProvider);
     final AsyncValue<List<SearchHit<Song>>> results =
         ref.watch(songSearchProvider((book: _book, query: _query)));
     return results.when(
@@ -188,7 +194,7 @@ class _SongsTabState extends ConsumerState<SongsTab> {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'No matches for “$_query”.\nTry a different word or spelling.',
+                s.noSongMatches(_query),
                 textAlign: TextAlign.center,
               ),
             ),

@@ -127,7 +127,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                                       style: Theme.of(context).textTheme.titleMedium,
                                     ),
                                     Text(
-                                      isSong ? 'Saved hymn' : 'Saved verse',
+                                      isSong ? s.savedHymnLabel : s.savedVerseLabel,
                                       style: Theme.of(context).textTheme.bodySmall,
                                     ),
                                   ],
@@ -135,7 +135,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                               ),
                               if (!isSong)
                                 IconButton(
-                                  tooltip: 'Share as image',
+                                  tooltip: s.shareAsImageTooltip,
                                   icon: const Icon(Icons.ios_share_outlined, size: 20),
                                   onPressed: () {
                                     final bgSettings = ref.read(verseBackgroundControllerProvider);
@@ -148,7 +148,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                                   },
                                 ),
                               IconButton(
-                                tooltip: 'Remove favorite',
+                                tooltip: s.removeFavoriteTooltip,
                                 icon: Icon(
                                   Icons.favorite,
                                   color: Theme.of(context).colorScheme.primary,

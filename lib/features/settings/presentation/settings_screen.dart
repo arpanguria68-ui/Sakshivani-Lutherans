@@ -453,11 +453,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           style: Theme.of(context).textTheme.bodySmall),
                       const SizedBox(height: 8),
                       _BackgroundReorderRow(
+                        s: s,
                         order: bgSettings.order,
                         onReorder: bgController.setOrder,
                       ),
                     ] else
                       _BackgroundPickerGrid(
+                        s: s,
                         order: bgSettings.order,
                         selected: bgSettings.manualImage,
                         onSelected: bgController.setManualImage,
@@ -857,16 +859,15 @@ class _RemoveAdsCard extends StatelessWidget {
   }
 }
 
-String _backgroundLabel(String assetPath) {
-  final String fileName = assetPath.split('/').last.replaceAll(RegExp(r'\.(png|webp)$'), '');
-  final List<String> words = fileName.split('_');
-  return words.map((String w) => w[0].toUpperCase() + w.substring(1)).join(' ');
-}
-
 /// Horizontal drag-to-reorder strip defining the auto-rotation playlist order.
 class _BackgroundReorderRow extends StatelessWidget {
-  const _BackgroundReorderRow({required this.order, required this.onReorder});
+  const _BackgroundReorderRow({
+    required this.s,
+    required this.order,
+    required this.onReorder,
+  });
 
+  final AppStrings s;
   final List<String> order;
   final ValueChanged<List<String>> onReorder;
 
@@ -905,7 +906,7 @@ class _BackgroundReorderRow extends StatelessWidget {
                 SizedBox(
                   width: 64,
                   child: Text(
-                    '${index + 1}. ${_backgroundLabel(path)}',
+                    '${index + 1}. ${s.backgroundName(path)}',
                     style: Theme.of(context).textTheme.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -924,11 +925,13 @@ class _BackgroundReorderRow extends StatelessWidget {
 /// Tap-to-select grid for the fixed Manual background.
 class _BackgroundPickerGrid extends StatelessWidget {
   const _BackgroundPickerGrid({
+    required this.s,
     required this.order,
     required this.selected,
     required this.onSelected,
   });
 
+  final AppStrings s;
   final List<String> order;
   final String selected;
   final ValueChanged<String> onSelected;
@@ -967,7 +970,7 @@ class _BackgroundPickerGrid extends StatelessWidget {
               SizedBox(
                 width: 70,
                 child: Text(
-                  _backgroundLabel(path),
+                  s.backgroundName(path),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: isSelected ? colors.primary : null,
                         fontWeight: isSelected ? FontWeight.w700 : null,

@@ -18,11 +18,11 @@ class SakshiLoadingScreen extends StatefulWidget {
   const SakshiLoadingScreen({
     super.key,
     this.subtitleHi = 'भजन और वचन तैयार हो रहे हैं…',
-    this.subtitleEn = 'Preparing your hymns & scripture…',
+    this.subtitleEn,
   });
 
   final String subtitleHi;
-  final String subtitleEn;
+  final String? subtitleEn;
 
   @override
   State<SakshiLoadingScreen> createState() => _SakshiLoadingScreenState();
@@ -217,16 +217,18 @@ class _SakshiLoadingScreenState extends State<SakshiLoadingScreen>
                         color: muted,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      widget.subtitleEn,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: AppTheme.labelFont,
-                        fontSize: 12,
-                        color: muted.withValues(alpha: 0.78),
+                    if (widget.subtitleEn != null && widget.subtitleEn!.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.subtitleEn!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: AppTheme.labelFont,
+                          fontSize: 12,
+                          color: muted.withValues(alpha: 0.78),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

@@ -197,7 +197,7 @@ class AppStrings {
   String courtesyVolumeLevel(int pct) => _t('शिष्टाचार आवाज़ स्तर $pct%', 'Courtesy volume level $pct%');
   String get lowerNow => _t('अभी कम करें', 'Lower now');
   String get restore => _t('पुनर्स्थापित करें', 'Restore');
-  String get dndSettings => _t('DND सेटिंग्स', 'DND settings');
+  String get dndSettings => _t('शांत (DND) सेटिंग्स', 'DND settings');
   String get dailyReminderToggleTitle => _t('दैनिक वचन व पठन अनुस्मारक', 'Daily verse & reading reminder');
   String get dailyReminderToggleSub => _t('प्रतिदिन ऐप खोलने का सौम्य संदेश।', 'A gentle nudge to open the app each day.');
   String get reminderTimeLabel => _t('अनुस्मारक समय', 'Reminder time');
@@ -304,6 +304,7 @@ class AppStrings {
   String get songsSubtitle => _t('शीर्षक, पंक्ति या रोमन हिंदी से खोजें', 'Smart search — title, lyric, or romanised Hindi');
   String get songsSearchHint => _t('गीत खोजें… (जैसे yeeshu, prabhu, आराधना)', 'Search songs… (e.g. yeeshu, prabhu, आराधना)');
   String get voiceSearchSongsTooltip => _t('बोलकर गीत खोजें', 'Voice search songs');
+  String get voiceSearchVersesTooltip => _t('बोलकर वचन खोजें', 'Voice search verses');
   String get noSongsAvailable => _t('कोई गीत उपलब्ध नहीं है।', 'No songs available.');
   String noSongMatches(String q) => _t(
       '“$q” के लिए कोई गीत नहीं मिला।\nकोई अन्य शब्द या वर्तनी आज़माएँ।',
@@ -358,4 +359,74 @@ class AppStrings {
   String get shareChapterTooltip => _t('अध्याय साझा करें', 'Share chapter');
   String get markReadLabel => _t('पढ़ा हुआ चिह्नित करें', 'Mark read');
   String get markedReadLabel => _t('पढ़ा गया', 'Read');
+
+  // ── Weather ───────────────────────────────────────────────────────────────
+  String get weatherUnavailable => _t('मौसम उपलब्ध नहीं', 'Weather unavailable');
+  String get weatherLocationDenied =>
+      _t('लोकेशन अनुमति अस्वीकृत — शहर चुनने के लिए टैप करें', 'Location denied — tap to set a city');
+  String get weatherLocationOff =>
+      _t('लोकेशन बंद है — शहर चुनने के लिए टैप करें', 'Location is off — tap to set a city');
+  String get weatherTapSetCity => _t('शहर चुनने के लिए टैप करें', 'Tap to set a city');
+  String get weatherSetCityTitle => _t('अपना शहर चुनें', 'Set your city');
+  String get weatherCityHint => _t('जैसे राँची', 'e.g. Ranchi');
+  String get weatherSetBtn => _t('सेट करें', 'Set');
+  String get weatherChangeCityTooltip => _t('शहर बदलें', 'Change city');
+
+  // ── Onboarding ────────────────────────────────────────────────────────────
+  String get skipBtn => _t('छोड़ें', 'Skip');
+  String get readyLabel => _t('तैयार!', 'Ready!');
+  String stepsToGo(int n) => _t('$n चरण शेष', '$n to go');
+  String get backBtn => _t('पीछे', 'Back');
+  String get continueBtn => _t('आगे बढ़ें', 'Continue');
+  String get openingLabel => _t('खुल रहा है…', 'Opening…');
+  String get openSakshiVaniBtn => _t('साक्षी वाणी खोलें', 'Open Sakshi Vani');
+  String get onboardingQuestion => _t('आज आप कहाँ से शुरुआत करना चाहते हैं?', 'Where would you like to begin today?');
+  String get optionalReminderEyebrow => _t('वैकल्पिक अनुस्मारक', 'OPTIONAL REMINDER');
+  String get onboardingReminderQuestion => _t('क्या दैनिक पठन के लिए शांत घंटी सेट करें?', 'Set a quiet bell for daily reading?');
+  String get noRemindersOption => _t('अभी नहीं — कोई अनुस्मारक नहीं', 'Not now — no reminders');
+  String get onboardingNoRemindersBubble =>
+      _t('कोई अनुस्मारक नहीं — जब मन शांति खोजे, तब आएँ।', 'No reminders — come whenever your heart seeks peace.');
+  String get onboardingReadyBubble =>
+      _t('आपका शांत स्थान तैयार है। स्वागत है!', 'Your quiet space is ready. Welcome home!');
+  String get onboardingMorningLabel => _t('सुबह', 'Morning');
+  String get onboardingMiddayLabel => _t('दोपहर', 'Midday');
+  String get onboardingEveningLabel => _t('शाम', 'Evening');
+  String get onboardingMorningBubble => _t('मैं सुबह 6:30 बजे सौम्य घंटी बजाऊँगा।', 'I will ring a soft morning bell at 6:30 AM.');
+  String get onboardingMiddayBubble => _t('दोपहर 12:30 बजे एक शांत विराम।', 'A peaceful midday pause at 12:30 PM.');
+  String get onboardingEveningBubble => _t('रात 8:00 बजे एक शांत चिंतन।', 'A calm evening reflection at 8:00 PM.');
+  String get onboardingFocusScriptureBubble => _t('आइए हर सुबह एक शांत वचन के साथ शुरू करें।', 'Let us begin each morning with a quiet verse.');
+  String get onboardingFocusHymnalBubble => _t('साक्षी वाणी और दुरंग पुथी भजन, ऑफ़लाइन तैयार।', 'Sakshi Vani & Durang Puthi hymns, ready offline.');
+  String get onboardingFocusPlannerBubble => _t('छोटे दैनिक कदम — एक विश्राम दिन भी अनुग्रह है।', 'Small daily steps — one rest day is always grace.');
+  String get onboardingFocusScriptureSub => _t('दैनिक वचन और प्रार्थना', 'Daily Scripture & Prayer');
+  String get onboardingFocusHymnalSub => _t('हिंदी और मुंडारी गीत पुस्तक', 'Hindi & Mundari Hymnal');
+  String get onboardingFocusPlannerSub => _t('निर्देशित पठन योजना', 'Guided Reading Plan');
+
+  String backgroundName(String assetPath) {
+    final String key = assetPath.split('/').last.replaceAll(RegExp(r'\.(png|webp|jpg)$'), '').toLowerCase();
+    if (!isHi) {
+      return key.split('_').map((String w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' ');
+    }
+    return switch (key) {
+      'spring' => 'वसंत',
+      'autumn' => 'पतझड़',
+      'full_moon' => 'पूर्णिमा',
+      'green_hills' => 'हरी पहाड़ियाँ',
+      'gel_church' || 'gel_church_full_view' => 'जीईएल चर्च',
+      'gel_church_sunset' => 'जीईएल चर्च सूर्यास्त',
+      'monsoon' => 'मानसून',
+      'obsidian' => 'गहरा पत्थर',
+      'parchment' => 'चर्मपत्र',
+      'waterfall' => 'झरना',
+      'sunrise' => 'सूर्योदय',
+      'sunset' => 'सूर्यास्त',
+      'dawn' => 'प्रभात',
+      'pasture' => 'चरागाह',
+      'morning_mist' => 'सुबह की धुंध',
+      'olive_grove' => 'जैतून वन',
+      'river' => 'नदी',
+      'forest' => 'वन',
+      'mountain' => 'पर्वत',
+      _ => key.split('_').map((String w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)).join(' '),
+    };
+  }
 }

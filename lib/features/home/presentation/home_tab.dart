@@ -781,7 +781,7 @@ class _DailyDevotionCard extends StatelessWidget {
 
 String _editorialDateLabel(DateTime now, {required bool isHi}) {
   if (!isHi) {
-    return DateFormat('EEEE, d MMM').format(now);
+    return DateFormat('EEEE, d MMMM').format(now);
   }
   const List<String> hiDays = <String>[
     'सोमवार',
@@ -793,18 +793,18 @@ String _editorialDateLabel(DateTime now, {required bool isHi}) {
     'रविवार',
   ];
   const List<String> hiMonths = <String>[
-    'जन',
-    'फ़र',
+    'जनवरी',
+    'फ़रवरी',
     'मार्च',
-    'अप्रै',
+    'अप्रैल',
     'मई',
     'जून',
-    'जुल',
-    'अग',
-    'सित',
-    'अक्टू',
-    'नव',
-    'दिस',
+    'जुलाई',
+    'अगस्त',
+    'सितंबर',
+    'अक्टूबर',
+    'नवंबर',
+    'दिसंबर',
   ];
   return '${hiDays[now.weekday - 1]}, ${now.day} ${hiMonths[now.month - 1]}';
 }

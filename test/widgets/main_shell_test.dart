@@ -48,7 +48,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.library_music_outlined));
     await tester.pumpAndSettle();
 
-    expect(find.text('गीत'), findsOneWidget);
+    expect(find.text('गीत'), findsWidgets);
     expect(find.text('SongsContent'), findsOneWidget);
     expect(find.text('HomeContent'), findsNothing);
   });

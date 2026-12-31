@@ -143,7 +143,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
           Text(s.recentLabel, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 6),
           SizedBox(
-            height: 40,
+            height: 48,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: recents.length,
@@ -151,6 +151,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
               itemBuilder: (BuildContext context, int i) {
                 final Map<String, dynamic> e = recents[i];
                 return ActionChip(
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
                   label: Text(labelFor(e)),
                   onPressed: () => _openReader(
                     (e['bookIndex'] as num?)?.toInt() ?? 0,
@@ -264,6 +265,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                 children: <Widget>[
                   VoiceSearchMicButton(
                     language: _language,
+                    tooltip: s.voiceSearchVersesTooltip,
                     onTranscript: (String spoken) {
                       final VoiceIntent intent = VoiceIntentParser.parse(
                         spoken,
@@ -281,6 +283,7 @@ class _BibleTabState extends ConsumerState<BibleTab> {
                   ),
                   if (_searchQuery.isNotEmpty)
                     IconButton(
+                      tooltip: s.catechismClearSearch,
                       onPressed: () {
                         _searchController.clear();
                         setState(() {

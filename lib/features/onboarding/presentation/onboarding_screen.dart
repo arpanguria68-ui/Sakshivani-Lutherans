@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
 import '../../learn/data/companion_repository.dart';
 import 'widgets/awassi_sheep_mascot.dart';
@@ -164,15 +165,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     });
   }
 
-  String get _bubbleMessage {
-    if (_celebrating) return 'Your quiet space is ready. Welcome home!';
-    if (_step == 0) return _choice.bubble;
-    if (_selectedReminder != null) return _reminderPresets[_selectedReminder!].bubble;
-    return 'No reminders — come whenever your heart seeks peace.';
+  String _bubbleMessage(AppStrings s) {
+    if (_celebrating) return s.onboardingReadyBubble;
+    if (_step == 0) {
+      return switch (_choice) {
+        _FocusChoice.scripture => s.onboardingFocusScriptureBubble,
+        _FocusChoice.hymnal => s.onboardingFocusHymnalBubble,
+        _FocusChoice.planner => s.onboardingFocusPlannerBubble,
+      };
+    }
+    if (_selectedReminder != null) {
+      return switch (_selectedReminder!) {
+        0 => s.onboardingMorningBubble,
+        1 => s.onboardingMiddayBubble,
+        _ => s.onboardingEveningBubble,
+      };
+    }
+    return s.onboardingNoRemindersBubble;
   }
 
   @override
   Widget build(BuildContext context) {
+    final AppStrings s = ref.watch(appStringsProvider);
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final bool reduced = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final Color primary = isDark ? const Color(0xFFE39E84) : const Color(0xFF93452B);
@@ -208,7 +222,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                     Row(
                       children: <Widget>[
                         Text(
-                          'साक्षी वाणी',
+                          s.appTitle,
                           style: TextStyle(
                             fontFamily: 'NotoSerifDevanagari',
                             fontSize: 18,
@@ -219,7 +233,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                         const Spacer(),
                         TextButton(
                           onPressed: _skip,
-                          child: Text('छोड़ें / Skip', style: TextStyle(color: muted)),
+                          child: Text(s.skipBtn, style: TextStyle(color: muted)),
                         ),
                       ],
                     ),
@@ -227,7 +241,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                     // Elastic goal-gradient progress bar (never starts empty!)
                     _GoalGradientBar(
                       progress: progressTarget,
-                      label: _celebrating ? 'Ready!' : (_step == 0 ? '2 to go' : '1 to go'),
+                      label: _celebrating ? s.readyLabel : s.stepsToGo(_step == 0 ? 2 : 1),
                       primary: primary,
                       amber: amber,
                       reduced: reduced,
@@ -236,7 +250,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                     // Companion row: animated Awassi sheep + reactive speech bubble
                     _CompanionHeader(
                       mood: _mood,
-                      message: _bubbleMessage,
+                      message: _bubbleMessage(s),
                       primary: primary,
                       cardBg: cardBg,
                       ink: ink,
@@ -265,6 +279,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                         child: _step == 0
                             ? _FocusStep(
                                 key: const ValueKey<int>(0),
+                                s: s,
                                 selected: _choice,
                                 onSelect: _onFocusSelected,
                                 primary: primary,
@@ -277,6 +292,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                               )
                             : _ReminderStep(
                                 key: const ValueKey<int>(1),
+                                s: s,
                                 selected: _selectedReminder,
                                 onSelect: _onReminderSelected,
                                 primary: primary,
@@ -320,7 +336,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                                 ],
                               ),
                               child: Text(
-                                'Back',
+                                s.backBtn,
                                 style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w600,
@@ -371,8 +387,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                               ),
                               child: Text(
                                 _celebrating
-                                    ? 'Opening…'
-                                    : (_step == 0 ? 'Continue' : 'Open Sakshi Vani'),
+                                    ? s.openingLabel
+                                    : (_step == 0 ? s.continueBtn : s.openSakshiVaniBtn),
                                 style: const TextStyle(
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
@@ -690,6 +706,7 @@ class _AmberMoteBurstPainter extends CustomPainter {
 class _FocusStep extends StatelessWidget {
   const _FocusStep({
     super.key,
+    required this.s,
     required this.selected,
     required this.onSelect,
     required this.primary,
@@ -701,6 +718,7 @@ class _FocusStep extends StatelessWidget {
     required this.reduced,
   });
 
+  final AppStrings s;
   final _FocusChoice selected;
   final ValueChanged<_FocusChoice> onSelect;
   final Color primary;
@@ -714,7 +732,7 @@ class _FocusStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(bottom: 12),
       children: <Widget>[
         Text(
           'यीशु सहाय',
@@ -722,7 +740,7 @@ class _FocusStep extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Where would you like to begin today?',
+          s.onboardingQuestion,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: ink,
                 fontWeight: FontWeight.w600,
@@ -733,18 +751,23 @@ class _FocusStep extends StatelessWidget {
         ...List<Widget>.generate(_FocusChoice.values.length, (int i) {
           final _FocusChoice option = _FocusChoice.values[i];
           final bool active = option == selected;
+          final String sub = switch (option) {
+            _FocusChoice.scripture => s.onboardingFocusScriptureSub,
+            _FocusChoice.hymnal => s.onboardingFocusHymnalSub,
+            _FocusChoice.planner => s.onboardingFocusPlannerSub,
+          };
           return _StaggeredPop(
             index: i,
             reduced: reduced,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 10),
               child: _BouncyTap(
                 reduced: reduced,
                 onTap: () => onSelect(option),
                 child: AnimatedContainer(
                   duration: Duration(milliseconds: reduced ? 0 : 220),
                   curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     gradient: active
                         ? LinearGradient(
@@ -775,7 +798,7 @@ class _FocusStep extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              option.titleHi,
+                              s.isHi ? option.titleHi : option.titleEn,
                               style: TextStyle(
                                 fontFamily: 'NotoSerifDevanagari',
                                 fontSize: 15.5,
@@ -784,7 +807,7 @@ class _FocusStep extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(option.titleEn, style: TextStyle(fontSize: 12.5, color: muted)),
+                            Text(sub, style: TextStyle(fontSize: 12.5, color: muted)),
                           ],
                         ),
                       ),
@@ -813,6 +836,7 @@ class _FocusStep extends StatelessWidget {
 class _ReminderStep extends StatelessWidget {
   const _ReminderStep({
     super.key,
+    required this.s,
     required this.selected,
     required this.onSelect,
     required this.primary,
@@ -824,6 +848,7 @@ class _ReminderStep extends StatelessWidget {
     required this.reduced,
   });
 
+  final AppStrings s;
   final int? selected;
   final ValueChanged<int?> onSelect;
   final Color primary;
@@ -848,14 +873,14 @@ class _ReminderStep extends StatelessWidget {
         index: index,
         reduced: reduced,
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 10),
           child: _BouncyTap(
             reduced: reduced,
             onTap: onTap,
             child: AnimatedContainer(
               duration: Duration(milliseconds: reduced ? 0 : 220),
               curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 gradient: active
                     ? LinearGradient(
@@ -897,29 +922,34 @@ class _ReminderStep extends StatelessWidget {
     }
 
     return ListView(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(bottom: 12),
       children: <Widget>[
         Text(
-          'OPTIONAL REMINDER',
+          s.optionalReminderEyebrow,
           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4, color: primary),
         ),
         const SizedBox(height: 6),
         Text(
-          'Set a quiet bell for daily reading?',
+          s.onboardingReminderQuestion,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: ink,
                 fontWeight: FontWeight.w600,
                 height: 1.2,
               ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         ...List<Widget>.generate(_reminderPresets.length, (int i) {
           final _ReminderPreset preset = _reminderPresets[i];
+          final String label = switch (i) {
+            0 => s.onboardingMorningLabel,
+            1 => s.onboardingMiddayLabel,
+            _ => s.onboardingEveningLabel,
+          };
           return buildRow(
             index: i,
             active: selected == i,
             icon: Icons.schedule_outlined,
-            title: preset.label,
+            title: label,
             trailing: preset.sub,
             onTap: () => onSelect(i),
           );
@@ -928,7 +958,7 @@ class _ReminderStep extends StatelessWidget {
           index: _reminderPresets.length,
           active: selected == null,
           icon: Icons.notifications_off_outlined,
-          title: 'Not now — no reminders',
+          title: s.noRemindersOption,
           onTap: () => onSelect(null),
         ),
       ],
