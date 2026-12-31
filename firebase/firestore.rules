@@ -1,8 +1,91 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isBoundedString(v, maxLen) {
+      return v is string && v.size() <= maxLen;
+    }
+
+    function isValidUserDoc(data) {
+      return data.keys().hasOnly(['sync_enabled', 'sync_enabled_at'])
+        && (!('sync_enabled' in data) || data.sync_enabled is bool)
+        && (!('sync_enabled_at' in data) || isBoundedString(data.sync_enabled_at, 64));
+    }
+
+    function isValidPrayerLog(data) {
+      return data.keys().hasOnly(['date_iso', 'count', 'notes', 'updated_at'])
+        && data.keys().hasAll(['date_iso', 'count', 'notes', 'updated_at'])
+        && isBoundedString(data.date_iso, 32)
+        && data.count is int && data.count >= 0 && data.count <= 1000
+        && isBoundedString(data.notes, 2000)
+        && isBoundedString(data.updated_at, 64);
+    }
+
+    function isValidReflection(data) {
+      return data.keys().hasOnly(['id', 'text', 'verse', 'date_iso', 'is_private', 'updated_at'])
+        && data.keys().hasAll(['id', 'text', 'verse', 'date_iso', 'is_private', 'updated_at'])
+        && isBoundedString(data.id, 128)
+        && isBoundedString(data.text, 10000)
+        && isBoundedString(data.verse, 200)
+        && isBoundedString(data.date_iso, 64)
+        && data.is_private is bool
+        && isBoundedString(data.updated_at, 64);
+    }
+
+    function isValidFavorite(data) {
+      return data.keys().hasOnly(['id', 'item_type', 'item_ref', 'created_at'])
+        && data.keys().hasAll(['id', 'item_type', 'item_ref', 'created_at'])
+        && isBoundedString(data.id, 128)
+        && isBoundedString(data.item_type, 64)
+        && isBoundedString(data.item_ref, 256)
+        && isBoundedString(data.created_at, 64);
+    }
+
+    function isValidSyncAudit(data) {
+      return data.keys().hasOnly(['type', 'payload', 'skipped_at'])
+        && data.keys().hasAll(['type', 'payload', 'skipped_at'])
+        && isBoundedString(data.type, 100)
+        && isBoundedString(data.payload, 8000)
+        && isBoundedString(data.skipped_at, 64);
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidUserDoc(request.resource.data);
+      allow delete: if isOwner(uid);
+
+      match /progress_prayers/{dateIso} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidPrayerLog(request.resource.data);
+      }
+
+      match /reflections/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidReflection(request.resource.data);
+      }
+
+      match /favorites/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidFavorite(request.resource.data);
+      }
+
+      match /favorite_index/{composite} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidFavorite(request.resource.data);
+      }
+
+      match /sync_audit/{id} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && isValidSyncAudit(request.resource.data);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
