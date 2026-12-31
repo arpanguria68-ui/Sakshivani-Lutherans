@@ -53,6 +53,18 @@ class _ReaderBodyState extends State<ReaderBody> {
   @override
   void didUpdateWidget(covariant ReaderBody old) {
     super.didUpdateWidget(old);
+    if (widget.lines != old.lines) {
+      // Chapter/song changed — reset to page 1 so the page indicator never
+      // overflows (e.g. "4 / 2") and the PageController stays in range.
+      _currentPage = 0;
+      if (_pageController.hasClients) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _pageController.hasClients) {
+            _pageController.jumpToPage(0);
+          }
+        });
+      }
+    }
     if (widget.activeLine != old.activeLine && widget.activeLine != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _revealActiveLine());
     }
@@ -171,18 +183,25 @@ class _ReaderBodyState extends State<ReaderBody> {
         if (_pages.isEmpty) {
           return const SizedBox.shrink();
         }
+        final int safeCurrent = _currentPage.clamp(0, _pages.length - 1);
         return Stack(
           children: <Widget>[
             PageView.builder(
               controller: _pageController,
               itemCount: _pages.length,
               onPageChanged: _onPageTurned,
+              physics: widget.settings.pageFlip
+                  ? const BouncingScrollPhysics(parent: PageScrollPhysics())
+                  : const PageScrollPhysics(),
               itemBuilder: (BuildContext context, int p) {
-                final Widget page = Padding(
-                  padding: widget.padding,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: _pages[p].map((int i) => _lineWidget(i, style)).toList(),
+                final Widget page = ColoredBox(
+                  color: widget.palette.background,
+                  child: Padding(
+                    padding: widget.padding,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: _pages[p].map((int i) => _lineWidget(i, style)).toList(),
+                    ),
                   ),
                 );
                 return widget.settings.pageFlip
@@ -196,10 +215,12 @@ class _ReaderBodyState extends State<ReaderBody> {
               bottom: 6,
               left: 0,
               right: 0,
-              child: Center(
-                child: Text(
-                  '${_currentPage + 1} / ${_pages.length}',
-                  style: TextStyle(color: widget.palette.subtle, fontSize: 12),
+              child: IgnorePointer(
+                child: Center(
+                  child: Text(
+                    '${safeCurrent + 1} / ${_pages.length}',
+                    style: TextStyle(color: widget.palette.subtle, fontSize: 12),
+                  ),
                 ),
               ),
             ),
@@ -209,9 +230,13 @@ class _ReaderBodyState extends State<ReaderBody> {
     );
   }
 
-  /// EasyFlipViewPager-style page flip, reimplemented natively: pin the page
-  /// against the PageView slide, then rotate it around its inner edge with
-  /// perspective. Adjacent pages fade at the edge-on angle to avoid mirroring.
+  /// Book-style 3D page flip:
+  /// - The leaving page (`value <= 0`) stays opaque on a solid paper surface,
+  ///   hinges along its LEFT spine edge, and swings smoothly toward the left
+  ///   with perspective + a subtle sweeping shadow.
+  /// - The incoming page (`value > 0`) rests flat underneath, emerging from a
+  ///   soft cast shadow and subtle scale-up (0.97 -> 1.0) so pages never ghost
+  ///   or flash blank halfway through the turn.
   Widget _flipPage(int p, double width, Widget child) {
     return AnimatedBuilder(
       animation: _pageController,
@@ -226,19 +251,80 @@ class _ReaderBodyState extends State<ReaderBody> {
           page = _currentPage.toDouble();
         }
         final double value = (p - page).clamp(-1.0, 1.0);
-        final bool leaving = value <= 0;
-        final Alignment alignment =
-            leaving ? Alignment.centerRight : Alignment.centerLeft;
-        final double angle = value * (math.pi / 2);
-        final double opacity = (1 - value.abs()).clamp(0.0, 1.0);
-        final Matrix4 flip = Matrix4.identity()
-          ..setEntry(3, 2, 0.0012)
-          ..rotateY(angle);
+        final double progress = value.abs();
+
+        // Hide fully turned pages cleanly.
+        if (progress >= 0.999) {
+          return const SizedBox.shrink();
+        }
+
+        if (value <= 0) {
+          // Leaving page (pinned to viewport, hinges on left book spine).
+          final double t = -value; // 0 -> 1 as page turns away to the left
+          final double angle = -t * (math.pi * 0.56);
+          final double shadowAlpha = (t * 0.28).clamp(0.0, 0.28);
+          final double fade = t > 0.78 ? ((1.0 - t) / 0.22).clamp(0.0, 1.0) : 1.0;
+
+          final Matrix4 flip = Matrix4.identity()
+            ..setEntry(3, 2, 0.0014)
+            ..rotateY(angle);
+
+          return Transform.translate(
+            offset: Offset(-value * width, 0),
+            child: Opacity(
+              opacity: fade,
+              child: Transform(
+                alignment: Alignment.centerLeft,
+                transform: flip,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    c!,
+                    // Soft shading gradient across the turning sheet.
+                    IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: <Color>[
+                              Colors.black.withValues(alpha: shadowAlpha * 0.25),
+                              Colors.black.withValues(alpha: shadowAlpha),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        // Incoming page resting underneath, lifting cleanly out of shadow.
+        final double t = 1.0 - value; // 0 -> 1 as incoming page is revealed
+        final double scale = 0.975 + 0.025 * t;
+        final double shade = (value * 0.22).clamp(0.0, 0.22);
+
         return Transform.translate(
           offset: Offset(-value * width, 0),
-          child: Opacity(
-            opacity: opacity,
-            child: Transform(alignment: alignment, transform: flip, child: c),
+          child: Transform.scale(
+            scale: scale,
+            alignment: Alignment.center,
+            child: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                c!,
+                IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: shade),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -258,14 +344,18 @@ class _ReaderBodyState extends State<ReaderBody> {
   void _prevPage() {
     if (_currentPage > 0 && _pageController.hasClients) {
       _pageController.previousPage(
-          duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+        duration: Duration(milliseconds: widget.settings.pageFlip ? 460 : 220),
+        curve: Curves.easeInOutCubic,
+      );
     }
   }
 
   void _nextPage() {
     if (_currentPage < _pages.length - 1 && _pageController.hasClients) {
       _pageController.nextPage(
-          duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+        duration: Duration(milliseconds: widget.settings.pageFlip ? 460 : 220),
+        curve: Curves.easeInOutCubic,
+      );
     }
   }
 

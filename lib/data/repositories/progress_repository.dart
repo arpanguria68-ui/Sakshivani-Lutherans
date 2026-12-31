@@ -10,11 +10,15 @@ class ProgressStats {
     required this.currentStreak,
     required this.totalPrayerCount,
     required this.totalPrayerDays,
+    this.isTodayLogged = false,
+    this.graceDaysUsed = 0,
   });
 
   final int currentStreak;
   final int totalPrayerCount;
   final int totalPrayerDays;
+  final bool isTodayLogged;
+  final int graceDaysUsed;
 }
 
 class ProgressRepository {
@@ -147,18 +151,42 @@ class ProgressRepository {
     final List<PrayerLog> logs = rows.map(PrayerLog.fromMap).toList(growable: false);
     final int totalCount = logs.fold<int>(0, (int prev, PrayerLog e) => prev + e.count);
 
-    int streak = 0;
-    DateTime cursor = DateTime.now();
     final Set<String> daySet = logs.map((PrayerLog e) => e.dateIso).toSet();
-    while (daySet.contains(_iso.format(cursor))) {
-      streak += 1;
-      cursor = cursor.subtract(const Duration(days: 1));
+    final DateTime now = DateTime.now();
+    final bool isTodayLogged = daySet.contains(_iso.format(now));
+
+    // Don't drop a user's streak to 0 just because they haven't logged yet
+    // today — start walking from yesterday if today isn't logged yet.
+    DateTime cursor = isTodayLogged ? now : now.subtract(const Duration(days: 1));
+    int streak = 0;
+    int graceDaysUsed = 0;
+    const int maxGraceDays = 1;
+
+    while (true) {
+      if (daySet.contains(_iso.format(cursor))) {
+        streak += 1;
+        cursor = cursor.subtract(const Duration(days: 1));
+      } else if (streak > 0 && graceDaysUsed < maxGraceDays) {
+        // Allow one grace day if the immediately preceding day is logged so
+        // a single missed day doesn't wipe out an established routine.
+        final DateTime prevDay = cursor.subtract(const Duration(days: 1));
+        if (daySet.contains(_iso.format(prevDay))) {
+          graceDaysUsed += 1;
+          cursor = prevDay;
+        } else {
+          break;
+        }
+      } else {
+        break;
+      }
     }
 
     return ProgressStats(
       currentStreak: streak,
       totalPrayerCount: totalCount,
       totalPrayerDays: logs.length,
+      isTodayLogged: isTodayLogged,
+      graceDaysUsed: graceDaysUsed,
     );
   }
 }

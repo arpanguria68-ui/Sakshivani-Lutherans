@@ -14,9 +14,9 @@ class Synonyms {
   /// Each inner list is a set of mutually-synonymous terms.
   static const List<List<String>> groups = <List<String>>[
     <String>['यीशु', 'प्रभु', 'मसीह', 'उद्धारकर्ता', 'yeeshu', 'prabhu', 'masih'],
-    <String>['परमेश्वर', 'ईश्वर', 'पिता', 'प्रभु', 'खुदा', 'parmeshwar', 'ishwar'],
+    <String>['परमेश्वर', 'ईश्वर', 'पिता', 'प्रभु', 'खुदा', 'यहोवा', 'parmeshwar', 'ishwar', 'yahowa', 'jehovah'],
     <String>['आत्मा', 'रूह', 'पवित्रआत्मा', 'aatma', 'ruh'],
-    <String>['स्तुति', 'आराधना', 'महिमा', 'गुणगान', 'stuti', 'aaradhana', 'mahima'],
+    <String>['स्तुति', 'स्तूति', 'आराधना', 'महिमा', 'गुणगान', 'stuti', 'aaradhana', 'mahima'],
     <String>['धन्यवाद', 'शुक्र', 'आभार', 'dhanyavad'],
     <String>['प्रार्थना', 'विनती', 'दुआ', 'prarthana', 'dua'],
     <String>['प्रेम', 'प्यार', 'स्नेह', 'करुणा', 'prem', 'pyar'],
@@ -34,7 +34,8 @@ class Synonyms {
     <String>['कृपा', 'अनुग्रह', 'दया', 'kripa', 'daya'],
     <String>['वचन', 'शब्द', 'बात', 'vachan'],
     <String>['चरवाहा', 'गड़रिया', 'रखवाला', 'charwaha'],
-    <String>['हल्लिलूयाह', 'जयजयकार', 'hallelujah'],
+    <String>['हल्लिलूयाह', 'हल्लेलूयाह', 'हळलेलूयाह', 'हल्लेलु', 'लेलुआ', 'जयजयकार', 'hallelujah'],
+    <String>['भजन', 'psalm', 'some', 'psalms'],
     <String>['आमीन', 'amen', 'aamin'],
   ];
 

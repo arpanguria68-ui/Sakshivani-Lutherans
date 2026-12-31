@@ -44,17 +44,32 @@ void main() {
     expect(pending.every((item) => item.type == 'prayer_log_upsert'), isTrue);
   });
 
-  test('getProgressStats computes a streak of consecutive days ending today', () async {
+  test('getProgressStats preserves streak across 1 grace day and breaks on a 2-day gap', () async {
     final DateTime today = DateTime.now();
     await repo.upsertPrayerLog(date: today, count: 1, notes: '');
     await repo.upsertPrayerLog(date: today.subtract(const Duration(days: 1)), count: 1, notes: '');
-    // Gap here breaks the streak.
+    // Single missed day (-2) is bridged by the 1 allowed grace day.
     await repo.upsertPrayerLog(date: today.subtract(const Duration(days: 3)), count: 2, notes: '');
+    // Two missed days (-4 and -5) break the streak.
+    await repo.upsertPrayerLog(date: today.subtract(const Duration(days: 6)), count: 1, notes: '');
+
+    final stats = await repo.getProgressStats();
+    expect(stats.currentStreak, 3);
+    expect(stats.graceDaysUsed, 1);
+    expect(stats.isTodayLogged, isTrue);
+    expect(stats.totalPrayerDays, 4);
+    expect(stats.totalPrayerCount, 5);
+  });
+
+  test('getProgressStats does not drop streak to 0 before logging today', () async {
+    final DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
+    await repo.upsertPrayerLog(date: yesterday, count: 1, notes: '');
+    await repo.upsertPrayerLog(date: yesterday.subtract(const Duration(days: 1)), count: 1, notes: '');
 
     final stats = await repo.getProgressStats();
     expect(stats.currentStreak, 2);
-    expect(stats.totalPrayerDays, 3);
-    expect(stats.totalPrayerCount, 4);
+    expect(stats.isTodayLogged, isFalse);
+    expect(stats.graceDaysUsed, 0);
   });
 
   test('getProgressStats is zeroed out with no logs', () async {

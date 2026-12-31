@@ -47,4 +47,31 @@ class AnalyticsService {
   Future<void> logReadingPlanStarted({required String planKey}) {
     return _log('reading_plan_started', <String, Object>{'plan_key': planKey});
   }
+
+  Future<void> logReadingPlanDayCompleted({required String planKey, required int dayIndex}) {
+    return _log('reading_plan_day_completed', <String, Object>{
+      'plan_key': planKey,
+      'day_index': dayIndex,
+    });
+  }
+
+  Future<void> logPrayerLogged({required int count}) {
+    return _log('prayer_logged', <String, Object>{'count': count});
+  }
+
+  Future<void> logReflectionSaved({required bool isPrivate}) {
+    return _log('reflection_saved', <String, Object>{'is_private': isPrivate ? 1 : 0});
+  }
+
+  Future<void> logOnboardingCompleted({required bool skipped}) {
+    return _log('onboarding_completed', <String, Object>{'skipped': skipped ? 1 : 0});
+  }
+
+  Future<void> logNotificationOpened({required String payload}) {
+    return _log('notification_opened', <String, Object>{'payload': payload});
+  }
+
+  Future<void> logJournalExported({required int count}) {
+    return _log('journal_exported', <String, Object>{'count': count});
+  }
 }

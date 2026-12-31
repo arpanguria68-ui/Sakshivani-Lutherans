@@ -26,13 +26,11 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final Color background = tone ?? colors.surfaceContainerLow;
-    final Color border = Color.fromRGBO(
-      colors.outlineVariant.red,
-      colors.outlineVariant.green,
-      colors.outlineVariant.blue,
-      0.4,
-    );
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color top = tone ?? (isDark ? const Color(0xFF2E201B) : const Color(0xFFFDF8F3));
+    final Color bottom = tone != null
+        ? Color.lerp(tone, isDark ? Colors.black : const Color(0xFFEEDDD0), 0.14)!
+        : (isDark ? const Color(0xFF211713) : const Color(0xFFF3E7DB));
 
     return Material(
       color: Colors.transparent,
@@ -45,14 +43,19 @@ class GlassCard extends StatelessWidget {
         highlightColor: colors.primary.withValues(alpha: 0.04),
         child: Ink(
           decoration: BoxDecoration(
-            color: background,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[top, bottom],
+            ),
             borderRadius: borderRadius,
-            border: Border.all(color: border),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: colors.primary.withValues(alpha: 0.08),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
+                color: isDark
+                    ? Colors.black.withValues(alpha: 0.30)
+                    : colors.primary.withValues(alpha: 0.09),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
               ),
             ],
           ),

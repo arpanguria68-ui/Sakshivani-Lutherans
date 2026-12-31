@@ -34,12 +34,14 @@ class _WeatherCardState extends ConsumerState<WeatherCard> {
         _loading = false;
       });
     }
-    await _refresh();
+    await _refresh(requestPermission: false);
   }
 
-  Future<void> _refresh() async {
+  Future<void> _refresh({bool requestPermission = true}) async {
     if (mounted) setState(() => _loading = true);
-    final WeatherResult r = await ref.read(weatherServiceProvider).fetchByLocation();
+    final WeatherResult r = await ref
+        .read(weatherServiceProvider)
+        .fetchByLocation(requestPermission: requestPermission);
     if (!mounted) return;
     setState(() {
       _loading = false;

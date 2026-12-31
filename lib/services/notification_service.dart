@@ -6,22 +6,55 @@ class NotificationService {
   NotificationService();
 
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  void Function(String payload)? _onNotificationTap;
+  String? _pendingLaunchPayload;
 
-  Future<void> initialize({bool requestPermission = true}) async {
+  /// Payload captured if the app was cold-launched by tapping a notification.
+  String? consumePendingLaunchPayload() {
+    final String? p = _pendingLaunchPayload;
+    _pendingLaunchPayload = null;
+    return p;
+  }
+
+  Future<void> initialize({
+    bool requestPermission = false,
+    void Function(String payload)? onNotificationTap,
+  }) async {
+    _onNotificationTap = onNotificationTap;
     tz_data.initializeTimeZones();
     const AndroidInitializationSettings android =
         AndroidInitializationSettings('@mipmap/ic_launcher');
     const InitializationSettings settings = InitializationSettings(android: android);
-    await _plugin.initialize(settings);
+    await _plugin.initialize(
+      settings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) {
+        final String? payload = response.payload;
+        if (payload != null && payload.isNotEmpty) {
+          _onNotificationTap?.call(payload);
+        }
+      },
+    );
 
-    if (!requestPermission) {
-      return;
+    final NotificationAppLaunchDetails? launch =
+        await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      final String? payload = launch?.notificationResponse?.payload;
+      if (payload != null && payload.isNotEmpty) {
+        _pendingLaunchPayload = payload;
+      }
     }
 
-    // Android 13+ runtime notification permission.
+    if (requestPermission) {
+      await requestPermissionIfNeeded();
+    }
+  }
+
+  /// Request Android 13+ runtime notification permission on demand (e.g.,
+  /// after the user completes their first prayer/reading or toggles reminders).
+  Future<bool> requestPermissionIfNeeded() async {
     final AndroidFlutterLocalNotificationsPlugin? androidImpl = _plugin
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    await androidImpl?.requestNotificationsPermission();
+    return (await androidImpl?.requestNotificationsPermission()) ?? false;
   }
 
   /// Schedule the daily reminder at [hour]:[minute] (replaces id 1002).
@@ -48,6 +81,7 @@ class NotificationService {
       details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
+      payload: '/planner',
     );
   }
 
@@ -83,6 +117,7 @@ class NotificationService {
       // permissions (Play Store scrutinizes those for non-alarm/calendar apps).
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      payload: '/tab/home',
     );
   }
 }

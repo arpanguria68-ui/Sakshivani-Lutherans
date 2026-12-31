@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalStorageService {
   static const String _themeModeKey = 'settings.theme_mode';
+  static const String _appLanguageKey = 'settings.app_language';
   static const String _churchModeEnabledKey = 'settings.church_mode_enabled';
   static const String _churchModePromptCooldownUntilKey =
       'settings.church_mode_cooldown_until';
@@ -35,6 +36,14 @@ class LocalStorageService {
 
   Future<void> setThemeMode(String value) async {
     await (await _prefs).setString(_themeModeKey, value);
+  }
+
+  Future<String?> getAppLanguage() async {
+    return (await _prefs).getString(_appLanguageKey);
+  }
+
+  Future<void> setAppLanguage(String value) async {
+    await (await _prefs).setString(_appLanguageKey, value);
   }
 
   Future<bool> getChurchModeEnabled() async {

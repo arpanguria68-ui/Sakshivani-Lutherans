@@ -221,6 +221,29 @@ class BibleRepository {
     return verses[verse - 1];
   }
 
+  /// Looks up the matching verse in the opposite Bible language (`hi` <-> `en`)
+  /// using [BibleVerse.id] (`'<lang>-<book>-<chapter>-<verse>'`). Returns null
+  /// if the id cannot be parsed or the counterpart Bible asset isn't available.
+  Future<BibleVerse?> getCounterpartVerse(BibleVerse verse) async {
+    final List<String> parts = verse.id.split('-');
+    if (parts.length != 4) return null;
+    final int? book = int.tryParse(parts[1]);
+    final int? chapter = int.tryParse(parts[2]);
+    final int? verseNum = int.tryParse(parts[3]);
+    if (book == null || chapter == null || verseNum == null) return null;
+    final String otherLang = verse.language == 'hi' ? 'en' : 'hi';
+    try {
+      return await getVerseByReference(
+        language: otherLang,
+        book: book,
+        chapter: chapter,
+        verse: verseNum,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Flatten every verse of [language] into a single list (used to build the
   /// in-memory search index). Cached parse means this is a one-time O(verses).
   Future<List<BibleVerse>> getAllVerses(String language) async {

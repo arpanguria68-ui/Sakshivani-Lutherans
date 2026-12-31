@@ -11,19 +11,35 @@ class _ClayColors {
   static const Color accentDp = Color(0xFFF5D5C4);
   static const Color primary = Color(0xFF93452B);
 
-  /// Fixed dark ink for text painted on the clay card — the card is always
-  /// light regardless of app theme brightness, so text must not follow it.
+  /// Warm espresso equivalents for Dark Mode — keeps the same terracotta palette.
+  static const Color darkSurface = Color(0xFF2B1E19);
+  static const Color darkSurfaceDeep = Color(0xFF201612);
+  static const Color darkAccent = Color(0xFF3A241C);
+  static const Color darkAccentDeep = Color(0xFF291A14);
+  static const Color darkInk = Color(0xFFF4EAE2);
+  static const Color darkPrimary = Color(0xFFE39E84);
+
+  /// Fixed dark ink for text painted on the light clay card.
   static const Color ink = Color(0xFF2A1810);
+}
+
+bool _containsDevanagari(String value) {
+  for (final int r in value.runes) {
+    if (r >= 0x0900 && r <= 0x097F) return true;
+  }
+  return false;
 }
 
 /// Small uppercase, letter-spaced label — the "eyebrow" text used throughout
 /// the editorial design (e.g. "THE DAILY REMEMBRANCE", "SPIRITUALITY PROGRESS").
+/// Automatically disables positive tracking for Devanagari so the top
+/// shirorekha bar never splits apart (e.g. `मुख्य`, `धर्मशिक्षा`).
 class EyebrowLabel extends StatelessWidget {
   const EyebrowLabel(
     this.text, {
     super.key,
     this.color,
-    this.fontSize = 10,
+    this.fontSize = 11,
   });
 
   final String text;
@@ -33,13 +49,14 @@ class EyebrowLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final bool devanagari = _containsDevanagari(text);
     return Text(
-      text.toUpperCase(),
+      devanagari ? text : text.toUpperCase(),
       style: TextStyle(
         fontFamily: AppTheme.labelFont,
         fontFamilyFallback: const <String>['NotoSansDevanagari'],
-        fontSize: fontSize,
-        letterSpacing: 1.6,
+        fontSize: devanagari ? fontSize + 1 : fontSize,
+        letterSpacing: devanagari ? 0.0 : 1.6,
         fontWeight: FontWeight.w600,
         color: color ?? colors.secondary,
       ),
@@ -106,6 +123,7 @@ class VersePlate extends StatelessWidget {
     this.onTap,
     this.accentSrc,
     this.backgroundSrc,
+    this.glowIntensity = 0.30,
   });
 
   final String eyebrow;
@@ -116,20 +134,27 @@ class VersePlate extends StatelessWidget {
   final String? accentSrc;
 
   /// Optional photo background (e.g. `assets/backgrounds/sunrise.png`).
-  /// Falls back to the plain tinted gradient when omitted.
+  /// Falls back to a luminous warm gradient when omitted.
   final String? backgroundSrc;
+
+  /// Soft radial glow intensity (0.0..1.0) that brightens as the user
+  /// completes daily devotion tasks.
+  final double glowIntensity;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final double glow = glowIntensity.clamp(0.15, 0.90);
+    final Color glowColor = isDark ? const Color(0xFFE39E84) : const Color(0xFFD98456);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: AspectRatio(
-          aspectRatio: 21 / 12,
+          aspectRatio: 4 / 3.4,
           child: DecoratedBox(
             decoration: BoxDecoration(
               image: backgroundSrc != null
@@ -138,13 +163,11 @@ class VersePlate extends StatelessWidget {
               gradient: backgroundSrc != null
                   ? null
                   : LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: <Color>[
-                        colors.primary.withValues(alpha: 0.16),
-                        colors.tertiary.withValues(alpha: 0.10),
-                        colors.surfaceContainerLow,
-                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: isDark
+                          ? const <Color>[Color(0xFF281B16), Color(0xFF1A1210)]
+                          : const <Color>[Color(0xFFFBEFE5), Color(0xFFFCF9F4)],
                     ),
             ),
             child: Stack(
@@ -154,56 +177,79 @@ class VersePlate extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
                           colors: <Color>[
-                            Colors.black.withValues(alpha: 0.45),
-                            Colors.black.withValues(alpha: 0.22),
-                            Colors.black.withValues(alpha: 0.50),
+                            Colors.black.withValues(alpha: 0.42),
+                            Colors.black.withValues(alpha: 0.28),
+                            Colors.black.withValues(alpha: 0.56),
                           ],
                         ),
                       ),
                     ),
                   ),
+                // Soft ambient radial glow behind the centered verse star
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(0, -0.05),
+                        radius: 0.72,
+                        colors: <Color>[
+                          glowColor.withValues(alpha: glow * (backgroundSrc != null ? 0.36 : 0.42)),
+                          glowColor.withValues(alpha: glow * 0.12),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 if (accentSrc != null)
                   Positioned(
-                    top: 10,
-                    right: 14,
+                    top: 14,
+                    right: 18,
                     child: Opacity(
-                      opacity: 0.5,
-                      child: Image.asset(accentSrc!, width: 40, height: 40, fit: BoxFit.contain),
+                      opacity: 0.42,
+                      child: Image.asset(accentSrc!, width: 44, height: 44, fit: BoxFit.contain),
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
                       EyebrowLabel(
                         eyebrow,
                         color: backgroundSrc != null
-                            ? Colors.white.withValues(alpha: 0.75)
-                            : colors.onSurface.withValues(alpha: 0.55),
+                            ? Colors.white.withValues(alpha: 0.78)
+                            : colors.onSurface.withValues(alpha: 0.58),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 18),
                       Text(
                         '"$quote"',
                         textAlign: TextAlign.center,
-                        style: text.headlineSmall?.copyWith(
-                          fontStyle: FontStyle.italic,
-                          height: 1.35,
+                        style: text.headlineMedium?.copyWith(
+                          fontFamily: AppTheme.headlineFont,
+                          fontFamilyFallback: const <String>['NotoSerifDevanagari'],
+                          fontStyle: _containsDevanagari(quote)
+                              ? FontStyle.normal
+                              : FontStyle.italic,
+                          fontWeight: FontWeight.w500,
+                          height: 1.4,
                           color: backgroundSrc != null ? Colors.white : colors.onSurface,
                         ),
-                        maxLines: 4,
+                        maxLines: 5,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 20),
                       Container(
-                        width: 1,
-                        height: 28,
-                        color: backgroundSrc != null
-                            ? Colors.white.withValues(alpha: 0.5)
-                            : colors.primary.withValues(alpha: 0.4),
+                        width: 36,
+                        height: 1.5,
+                        decoration: BoxDecoration(
+                          color: (backgroundSrc != null ? Colors.white : colors.primary)
+                              .withValues(alpha: 0.48),
+                          borderRadius: BorderRadius.circular(1),
+                        ),
                       ),
                     ],
                   ),
@@ -254,7 +300,10 @@ class BentoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
-    final Color tint = iconColor ?? _ClayColors.primary;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color primary = isDark ? _ClayColors.darkPrimary : _ClayColors.primary;
+    final Color ink = isDark ? _ClayColors.darkInk : _ClayColors.ink;
+    final Color tint = iconColor ?? primary;
 
     return Material(
       color: Colors.transparent,
@@ -268,15 +317,23 @@ class BentoCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: accent
-                  ? const <Color>[_ClayColors.accentLt, _ClayColors.accentDp]
-                  : const <Color>[_ClayColors.cream, _ClayColors.creamDeep],
+              colors: isDark
+                  ? (accent
+                      ? const <Color>[_ClayColors.darkAccent, _ClayColors.darkAccentDeep]
+                      : const <Color>[_ClayColors.darkSurface, _ClayColors.darkSurfaceDeep])
+                  : (accent
+                      ? const <Color>[_ClayColors.accentLt, _ClayColors.accentDp]
+                      : const <Color>[_ClayColors.cream, _ClayColors.creamDeep]),
             ),
             borderRadius: BorderRadius.circular(22),
-            boxShadow: <BoxShadow>[
-              BoxShadow(color: _ClayColors.primary.withValues(alpha: 0.14), blurRadius: 14, offset: const Offset(5, 6)),
-              BoxShadow(color: Colors.white.withValues(alpha: 0.75), blurRadius: 8, offset: const Offset(-3, -3)),
-            ],
+            boxShadow: isDark
+                ? <BoxShadow>[
+                    BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 5)),
+                  ]
+                : <BoxShadow>[
+                    BoxShadow(color: _ClayColors.primary.withValues(alpha: 0.14), blurRadius: 14, offset: const Offset(5, 6)),
+                    BoxShadow(color: Colors.white.withValues(alpha: 0.75), blurRadius: 8, offset: const Offset(-3, -3)),
+                  ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,7 +343,7 @@ class BentoCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: tint.withValues(alpha: 0.13),
+                  color: tint.withValues(alpha: isDark ? 0.18 : 0.13),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Padding(
@@ -300,18 +357,17 @@ class BentoCard extends StatelessWidget {
               Text(
                 title,
                 style: text.titleLarge?.copyWith(
-                  fontStyle: FontStyle.italic,
-                  // Card surface is always the light cream/peach clay tint —
-                  // pin ink colors instead of inheriting the app theme, or
-                  // dark mode's near-white default text goes invisible here.
-                  color: _ClayColors.ink,
+                  fontStyle: _containsDevanagari(title)
+                      ? FontStyle.normal
+                      : FontStyle.italic,
+                  color: ink,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 description,
                 style: text.bodySmall?.copyWith(
-                  color: _ClayColors.ink.withValues(alpha: 0.72),
+                  color: ink.withValues(alpha: 0.72),
                   height: 1.4,
                 ),
                 maxLines: 2,
@@ -321,7 +377,7 @@ class BentoCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Flexible(child: EyebrowLabel(footerLabel, color: _ClayColors.primary.withValues(alpha: 0.85))),
+                  Flexible(child: EyebrowLabel(footerLabel, color: primary.withValues(alpha: 0.85))),
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Text(
@@ -329,8 +385,8 @@ class BentoCard extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: AppTheme.labelFont,
                         fontFamilyFallback: const <String>['NotoSansDevanagari'],
-                        fontSize: 10,
-                        letterSpacing: 1.4,
+                        fontSize: _containsDevanagari(actionLabel) ? 12 : 11,
+                        letterSpacing: _containsDevanagari(actionLabel) ? 0.0 : 1.0,
                         fontWeight: FontWeight.w700,
                         color: tint,
                       ),

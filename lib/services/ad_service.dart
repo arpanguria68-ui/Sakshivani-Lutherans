@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/app_constants.dart';
 import '../data/local/local_storage_service.dart';
@@ -9,11 +10,33 @@ import '../data/local/local_storage_service.dart';
 /// Banner ads are built directly by [AdBannerWidget], which asks this
 /// service whether ads should show at all before creating one.
 class AdService {
-  AdService(this._storage);
+  AdService(this._storage, {DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
+
+  static const String _kLastInterstitialIso = 'ads.last_interstitial_iso';
 
   final LocalStorageService _storage;
+  final DateTime Function() _clock;
   InterstitialAd? _interstitial;
   bool _loadingInterstitial = false;
+
+  String _todayIso() {
+    final DateTime d = _clock();
+    return '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  }
+
+  /// Returns true when the user is not ad-free and no interstitial has been
+  /// shown today (strict once-per-day frequency cap).
+  Future<bool> canShowInterstitialToday({SharedPreferences? prefs}) async {
+    if (!await shouldShowAds()) return false;
+    final SharedPreferences p = prefs ?? await SharedPreferences.getInstance();
+    return p.getString(_kLastInterstitialIso) != _todayIso();
+  }
+
+  Future<void> _markInterstitialShownToday() async {
+    final SharedPreferences p = await SharedPreferences.getInstance();
+    await p.setString(_kLastInterstitialIso, _todayIso());
+  }
 
   /// Ads are suppressed once the user has bought "Remove Ads / Supporter".
   Future<bool> shouldShowAds() async => !(await _storage.getAdFree());
@@ -111,7 +134,7 @@ class AdService {
   /// the caller's flow) if no ad is ready yet — interstitials are a bonus,
   /// never a gate on app functionality.
   Future<void> showInterstitialIfReady() async {
-    if (!await shouldShowAds()) {
+    if (!await canShowInterstitialToday()) {
       return;
     }
     final InterstitialAd? ad = _interstitial;
@@ -120,6 +143,7 @@ class AdService {
       return;
     }
     _interstitial = null;
+    await _markInterstitialShownToday();
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (InterstitialAd ad) {
         ad.dispose();

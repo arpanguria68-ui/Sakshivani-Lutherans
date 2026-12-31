@@ -10,6 +10,9 @@ import '../../features/auth/presentation/phone_auth_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/catechism/presentation/catechism_chapter_screen.dart';
 import '../../features/catechism/presentation/catechism_screen.dart';
+import '../../features/favorites/presentation/favorites_screen.dart';
+import '../../features/learn/presentation/learn_screen.dart';
+import '../../features/wrapped/presentation/wrapped_screen.dart';
 import '../../features/bible/presentation/bible_reader_screen.dart';
 import '../../features/planner/presentation/planner_screen.dart';
 import '../../features/quiz/presentation/quiz_screen.dart';
@@ -52,6 +55,9 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   _RouterRefreshNotifier(Ref ref) {
     ref.listen<AuthState>(authControllerProvider, (_, __) => notifyListeners());
     ref.listen<bool>(onboardingControllerProvider, (_, __) => notifyListeners());
+    ref.listen<String?>(pendingNotificationRouteProvider, (_, String? route) {
+      if (route != null && route.isNotEmpty) notifyListeners();
+    });
   }
 }
 
@@ -79,6 +85,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ProviderRef<GoR
       if (authRoute && authState.isAuthenticated) {
         return '/';
       }
+
+      final String? pendingRoute = ref.read(pendingNotificationRouteProvider);
+      if (onboarded && pendingRoute != null && pendingRoute.isNotEmpty) {
+        ref.read(pendingNotificationRouteProvider.notifier).state = null;
+        if (state.matchedLocation != pendingRoute) {
+          return pendingRoute;
+        }
+      }
       return null;
     },
     routes: <RouteBase>[
@@ -103,6 +117,10 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ProviderRef<GoR
         builder: (BuildContext context, GoRouterState state) => const CatechismScreen(),
       ),
       GoRoute(
+        path: '/learn',
+        builder: (BuildContext context, GoRouterState state) => const LearnScreen(),
+      ),
+      GoRoute(
         path: '/catechism/:chapterId',
         builder: (BuildContext context, GoRouterState state) {
           final String chapterId = state.pathParameters['chapterId'] ?? '';
@@ -116,6 +134,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ProviderRef<GoR
       GoRoute(
         path: '/planner',
         builder: (BuildContext context, GoRouterState state) => const PlannerScreen(),
+      ),
+      GoRoute(
+        path: '/favorites',
+        builder: (BuildContext context, GoRouterState state) => const FavoritesScreen(),
+      ),
+      GoRoute(
+        path: '/wrapped',
+        builder: (BuildContext context, GoRouterState state) => const WrappedScreen(),
       ),
       GoRoute(
         path: '/bible/read/:lang/:book/:chapter',
