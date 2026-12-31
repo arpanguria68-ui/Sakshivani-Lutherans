@@ -105,66 +105,60 @@ void main() {
     });
     await v1.close();
 
-    // 2. Re-open at version 2 using the same v2 DDL as AppDatabase.
-    final Database v2 = await databaseFactory.openDatabase(
+    // 2. Re-open at version 3 using AppDatabase's exact production upgrade path.
+    final Database v3 = await databaseFactory.openDatabase(
       dbPath,
       options: OpenDatabaseOptions(
-        version: 2,
-        onUpgrade: (Database db, int oldVersion, int newVersion) async {
-          if (oldVersion < 2) {
-            await db.execute('''
-              CREATE TABLE active_plan (
-                id INTEGER PRIMARY KEY CHECK (id = 1),
-                plan_key TEXT NOT NULL,
-                start_iso TEXT NOT NULL
-              )
-            ''');
-            await db.execute('''
-              CREATE TABLE plan_completions (
-                plan_key TEXT NOT NULL,
-                day_index INTEGER NOT NULL,
-                done_iso TEXT NOT NULL,
-                PRIMARY KEY (plan_key, day_index)
-              )
-            ''');
-          }
-        },
+        version: 3,
+        onUpgrade: (Database db, int oldVersion, int newVersion) =>
+            AppDatabase.upgradeSchemaForTest(db, oldVersion, newVersion),
       ),
     );
+    try {
+      // 3. All v1 rows must survive untouched.
+      expect((await v3.query('prayer_logs')).single['notes'], 'Morning prayer');
+      expect((await v3.query('reflections')).single['verse'], 'Psalm 23:1');
+      expect((await v3.query('favorites')).single['item_ref'], 'sakshivani:12');
+      expect((await v3.query('sync_queue')).single['retries'], 1);
 
-    // 3. All v1 rows must survive untouched.
-    expect((await v2.query('prayer_logs')).single['notes'], 'Morning prayer');
-    expect((await v2.query('reflections')).single['verse'], 'Psalm 23:1');
-    expect((await v2.query('favorites')).single['item_ref'], 'sakshivani:12');
-    expect((await v2.query('sync_queue')).single['retries'], 1);
+      // 4. Both v2 and v3 tables must exist and accept inserts.
+      await v3.insert('active_plan', <String, Object?>{
+        'id': 1,
+        'plan_key': 'psalms_30',
+        'start_iso': '2026-12-31',
+      });
+      await v3.insert('plan_completions', <String, Object?>{
+        'plan_key': 'psalms_30',
+        'day_index': 0,
+        'done_iso': '2026-12-31',
+      });
+      await v3.insert('sync_dead_letter', <String, Object?>{
+        'id': 'dl-1',
+        'type': 'reflection_upsert',
+        'payload': '{"id":"ref-1"}',
+        'created_at': '2026-12-30T07:05:00Z',
+        'failed_at': '2026-12-31T07:05:00Z',
+        'retries': 5,
+        'last_error': 'timeout',
+      });
 
-    // 4. Both v2 tables must exist and accept inserts.
-    await v2.insert('active_plan', <String, Object?>{
-      'id': 1,
-      'plan_key': 'psalms_30',
-      'start_iso': '2026-12-31',
-    });
-    await v2.insert('plan_completions', <String, Object?>{
-      'plan_key': 'psalms_30',
-      'day_index': 0,
-      'done_iso': '2026-12-31',
-    });
-
-    // 5. wipeUserData() must clear all 6 per-user tables cleanly.
-    final AppDatabase wrapped = AppDatabase.forTest(v2);
-    await wrapped.wipeUserData();
-    for (final String table in <String>[
-      'prayer_logs',
-      'reflections',
-      'favorites',
-      'sync_queue',
-      'active_plan',
-      'plan_completions',
-    ]) {
-      expect(await v2.query(table), isEmpty, reason: 'Expected $table to be wiped');
+      // 5. wipeUserData() must clear all 7 per-user tables cleanly.
+      final AppDatabase wrapped = AppDatabase.forTest(v3);
+      await wrapped.wipeUserData();
+      for (final String table in <String>[
+        'prayer_logs',
+        'reflections',
+        'favorites',
+        'sync_queue',
+        'sync_dead_letter',
+        'active_plan',
+        'plan_completions',
+      ]) {
+        expect(await v3.query(table), isEmpty, reason: 'Expected $table to be wiped');
+      }
+    } finally {
+      await v3.close();
     }
-
-    await v2.close();
   });
 
   test('SyncQueueRepository orders FIFO, limits pending, increments retry, and deletes', () async {
@@ -189,6 +183,23 @@ void main() {
     await repo.removeById(firstTwo.first.id);
     final List<SyncQueueItem> remaining = await repo.pending(limit: 10);
     expect(remaining.map((SyncQueueItem e) => e.payload['n']).toList(), <int>[2, 3]);
+
+    // Dead-letter round-trip: move -> list -> requeue -> remove
+    await repo.moveToDeadLetter(remaining.first, 'timeout');
+    expect((await repo.pending(limit: 10)).map((SyncQueueItem e) => e.payload['n']).toList(), <int>[3]);
+    final List<SyncDeadLetterItem> dead = await repo.deadLetterItems();
+    expect(dead.length, 1);
+    expect(dead.single.lastError, 'timeout');
+
+    await repo.requeueDeadLetter(dead.single.id);
+    expect(await repo.deadLetterItems(), isEmpty);
+    final List<SyncQueueItem> requeued = await repo.pending(limit: 10);
+    expect(requeued.length, 2);
+    expect(requeued.first.retries, 0);
+
+    await repo.moveToDeadLetter(requeued.first, 'bad_payload');
+    await repo.removeDeadLetter(requeued.first.id);
+    expect(await repo.deadLetterItems(), isEmpty);
 
     await db.close();
   });

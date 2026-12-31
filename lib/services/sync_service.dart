@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
+import '../core/bootstrap/crashlytics_bootstrap.dart';
 import '../data/repositories/favorites_repository.dart';
 import '../data/repositories/progress_repository.dart';
 import '../data/repositories/reflection_repository.dart';
@@ -84,20 +86,31 @@ class SyncService {
 
     for (final SyncQueueItem item in pending) {
       if (item.retries >= maxQueueRetries) {
-        await _syncQueueRepository.removeById(item.id);
+        await _syncQueueRepository.moveToDeadLetter(item, 'max_retries_exceeded');
         continue;
       }
       try {
         await _applyItem(user.uid, firestore, item).timeout(_networkTimeout);
         await _syncQueueRepository.removeById(item.id);
-      } catch (_) {
+      } catch (e, st) {
         final int nextRetries = item.retries + 1;
         if (nextRetries >= maxQueueRetries) {
-          await _syncQueueRepository.removeById(item.id);
+          await _syncQueueRepository.moveToDeadLetter(item, e.toString());
+          _reportSyncError(e, st, reason: 'sync_dead_letter:${item.type}');
         } else {
           await _syncQueueRepository.incrementRetry(item.id);
+          _reportSyncError(e, st, reason: 'sync_retry:${item.type}');
         }
       }
+    }
+  }
+
+  void _reportSyncError(Object error, StackTrace stack, {required String reason}) {
+    debugPrint('[Sync] $reason: $error');
+    if (_firebaseEnabled) {
+      try {
+        CrashlyticsBootstrap.recordNonFatal(error, stack, reason: reason);
+      } catch (_) {}
     }
   }
 
@@ -124,8 +137,8 @@ class SyncService {
       await _reflectionRepository.mergeFromCloud(
         reflections.docs.map((d) => d.data()).toList(growable: false),
       );
-    } catch (_) {
-      // best-effort; a failed collection shouldn't block the others
+    } catch (e, st) {
+      _reportSyncError(e, st, reason: 'pull_reflections');
     }
 
     try {
@@ -134,7 +147,9 @@ class SyncService {
       await _favoritesRepository.mergeFromCloud(
         favorites.docs.map((d) => d.data()).toList(growable: false),
       );
-    } catch (_) {}
+    } catch (e, st) {
+      _reportSyncError(e, st, reason: 'pull_favorites');
+    }
 
     try {
       final QuerySnapshot<Map<String, dynamic>> prayers =
@@ -142,7 +157,9 @@ class SyncService {
       await _progressRepository.mergeFromCloud(
         prayers.docs.map((d) => d.data()).toList(growable: false),
       );
-    } catch (_) {}
+    } catch (e, st) {
+      _reportSyncError(e, st, reason: 'pull_prayers');
+    }
   }
 
   /// Deletes every document under this user's Firestore tree — irreversible,

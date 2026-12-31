@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 /// Info about one installed TTS engine and the languages we care about.
@@ -56,12 +57,16 @@ class TtsService {
   Future<void> _scanEngines() async {
     try {
       _defaultEngine = (await _tts.getDefaultEngine) as String?;
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[TTS] getDefaultEngine failed: $e');
+    }
     List<String> engines = <String>[];
     try {
       final dynamic e = await _tts.getEngines;
       if (e is List) engines = e.map((dynamic x) => x.toString()).toList();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[TTS] getEngines failed: $e');
+    }
 
     for (final String engine in engines) {
       try {
@@ -91,7 +96,9 @@ class TtsService {
     try {
       await _tts.setEngine(engine);
       _activeEngine = engine;
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[TTS] setEngine($engine) failed: $e');
+    }
   }
 
   /// Human label for a known engine package.

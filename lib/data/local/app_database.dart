@@ -23,6 +23,21 @@ class AppDatabase {
   static Future<void> createSchemaForTest(Database db) async {
     await _createV1(db);
     await _createV2(db);
+    await _createV3(db);
+  }
+
+  @visibleForTesting
+  static Future<void> upgradeSchemaForTest(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await _createV2(db);
+    }
+    if (oldVersion < 3) {
+      await _createV3(db);
+    }
   }
 
   static AppDatabase? _instance;
@@ -45,16 +60,14 @@ class AppDatabase {
 
     final Database appDb = await openDatabase(
       appDbPath,
-      version: 2,
+      version: 3,
       onCreate: (Database db, int version) async {
         await _createV1(db);
         await _createV2(db);
+        await _createV3(db);
       },
-      onUpgrade: (Database db, int oldVersion, int newVersion) async {
-        if (oldVersion < 2) {
-          await _createV2(db);
-        }
-      },
+      onUpgrade: (Database db, int oldVersion, int newVersion) =>
+          upgradeSchemaForTest(db, oldVersion, newVersion),
     );
 
     _instance = AppDatabase._(appDb);
@@ -141,6 +154,22 @@ class AppDatabase {
     ''');
   }
 
+  /// Dead-letter table for sync items that repeatedly fail (added in v3),
+  /// preventing silent loss of unsynced reflections, favorites, or prayer logs.
+  static Future<void> _createV3(Database db) async {
+    await db.execute('''
+      CREATE TABLE sync_dead_letter (
+        id TEXT PRIMARY KEY,
+        type TEXT NOT NULL,
+        payload TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        failed_at TEXT NOT NULL,
+        retries INTEGER NOT NULL DEFAULT 0,
+        last_error TEXT NOT NULL DEFAULT ''
+      )
+    ''');
+  }
+
   /// Deletes all per-user content (reflections, favorites, prayer logs,
   /// reading-plan progress, and any queued-but-unsynced changes) — used by
   /// "reset app" and account deletion. Leaves app-preference settings and
@@ -152,6 +181,7 @@ class AppDatabase {
       'reflections',
       'favorites',
       'sync_queue',
+      'sync_dead_letter',
       'active_plan',
       'plan_completions',
     ]) {
