@@ -54,3 +54,6 @@ android/.gradle/
 **/*.keystore
 **/*.jks
 *.db.bak
+assets_originals/
+hs_err_*.log
+flutter_*.log

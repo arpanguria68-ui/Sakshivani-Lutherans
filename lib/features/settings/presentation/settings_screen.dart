@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/providers.dart';
+import '../../../data/repositories/sync_queue_repository.dart';
 import '../../../features/auth/domain/auth_state.dart';
 import '../../bible/presentation/bible_tab.dart' show bibleHistoryProvider, bibleLastReadProvider;
 import '../../home/domain/verse_background_settings.dart';
@@ -40,6 +41,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _voiceDownloaded = false;
   bool _voiceDownloading = false;
   double _voiceProgress = 0;
+  int _deadLetterCount = 0;
+  bool _retryingDeadLetter = false;
 
   @override
   void initState() {
@@ -74,6 +77,53 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await _refreshAdFree();
     final bool voiceReady = await ref.read(tinyAsrSttServiceProvider).isDownloaded();
     if (mounted) setState(() => _voiceDownloaded = voiceReady);
+    await _refreshDeadLetterCount();
+  }
+
+  Future<void> _refreshDeadLetterCount() async {
+    try {
+      final List<SyncDeadLetterItem> items =
+          await ref.read(syncQueueRepositoryProvider).deadLetterItems();
+      if (mounted) setState(() => _deadLetterCount = items.length);
+    } catch (_) {
+      // Ignore if DB is not ready in isolated widget tests.
+    }
+  }
+
+  Future<void> _retryFailedSyncs() async {
+    setState(() => _retryingDeadLetter = true);
+    try {
+      final SyncQueueRepository repo = ref.read(syncQueueRepositoryProvider);
+      final List<SyncDeadLetterItem> items = await repo.deadLetterItems();
+      for (final SyncDeadLetterItem item in items) {
+        await repo.requeueDeadLetter(item.id);
+      }
+      await ref.read(syncServiceProvider).flushPendingQueue();
+      await _refreshDeadLetterCount();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _deadLetterCount == 0
+                  ? 'Failed sync items queued and retried.'
+                  : '$_deadLetterCount item(s) still failed. We will keep them safe.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              friendlyErrorMessage(e, fallback: 'Could not retry sync items right now.'),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _retryingDeadLetter = false);
+    }
   }
 
   Future<void> _downloadVoice() async {
@@ -652,6 +702,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         icon: const Icon(Icons.logout),
                         label: const Text('Sign out'),
                       ),
+                    if (_deadLetterCount > 0) ...<Widget>[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.sync_problem_rounded,
+                            size: 18,
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '$_deadLetterCount item(s) waiting to sync',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
+                          OutlinedButton(
+                            onPressed: _retryingDeadLetter ? null : _retryFailedSyncs,
+                            child: Text(_retryingDeadLetter ? 'Retrying...' : 'Retry failed syncs'),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     const Divider(),
                     const SizedBox(height: 8),
