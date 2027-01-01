@@ -242,7 +242,7 @@ class _ClayNavBar extends StatelessWidget {
                               size: 16,
                             ),
                           ),
-                          const SizedBox(height: 1),
+                          const SizedBox(height: 2),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: EyebrowLabel(
@@ -282,10 +282,15 @@ class _ClayNavBar extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
-                        Icon(
-                          selected ? items[i].activeIcon : items[i].icon,
-                          size: 21,
-                          color: selected ? active : inactive,
+                        SizedBox(
+                          height: 28,
+                          child: Center(
+                            child: Icon(
+                              selected ? items[i].activeIcon : items[i].icon,
+                              size: 21,
+                              color: selected ? active : inactive,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 2),
                         FittedBox(

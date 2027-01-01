@@ -465,10 +465,12 @@ class _BibleTabState extends ConsumerState<BibleTab> {
             ),
             const SizedBox(height: 10),
             verses.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: CircularProgressIndicator()),
-              ),
+              loading: () => books.isLoading
+                  ? const SizedBox.shrink()
+                  : const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
               error: (Object e, StackTrace _) => Text(friendlyErrorMessage(e, fallback: 'Could not load chapter. Please try again.')),
               data: (List<BibleVerse> chapterVerses) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),

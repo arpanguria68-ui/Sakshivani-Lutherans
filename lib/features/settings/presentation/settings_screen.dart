@@ -656,7 +656,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              _RemoveAdsCard(
+              RemoveAdsCard(
                 s: s,
                 adFree: _adFree,
                 pending: _purchasePending,
@@ -798,8 +798,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
-class _RemoveAdsCard extends StatelessWidget {
-  const _RemoveAdsCard({
+@visibleForTesting
+class RemoveAdsCard extends StatelessWidget {
+  const RemoveAdsCard({
     required this.s,
     required this.adFree,
     required this.pending,
@@ -836,6 +837,14 @@ class _RemoveAdsCard extends StatelessWidget {
               children: <Widget>[
                 FilledButton.icon(
                   onPressed: pending || product == null ? null : onBuy,
+                  style: FilledButton.styleFrom(
+                    disabledBackgroundColor: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF3A2B25)
+                        : const Color(0xFFE7DCD4),
+                    disabledForegroundColor: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFFE6D6CB)
+                        : const Color(0xFF533F38),
+                  ),
                   icon: const Icon(Icons.favorite_outline),
                   label: Text(product == null
                       ? s.loadingLabel

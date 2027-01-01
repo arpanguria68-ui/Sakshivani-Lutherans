@@ -302,7 +302,7 @@ class AppStrings {
   String chapterRecordedMsg(String title) =>
       _t('$title आज की आराधना में दर्ज हुआ।', "$title recorded in today's devotion.");
   String get songsSubtitle => _t('शीर्षक, पंक्ति या रोमन हिंदी से खोजें', 'Smart search — title, lyric, or romanised Hindi');
-  String get songsSearchHint => _t('गीत खोजें… (जैसे yeeshu, prabhu, आराधना)', 'Search songs… (e.g. yeeshu, prabhu, आराधना)');
+  String get songsSearchHint => _t('गीत खोजें (yeeshu, आराधना)…', 'Search songs, lyrics…');
   String get voiceSearchSongsTooltip => _t('बोलकर गीत खोजें', 'Voice search songs');
   String get voiceSearchVersesTooltip => _t('बोलकर वचन खोजें', 'Voice search verses');
   String get noSongsAvailable => _t('कोई गीत उपलब्ध नहीं है।', 'No songs available.');
@@ -336,7 +336,7 @@ class AppStrings {
   String get catechismExpandHint => _t('अध्याय की झलक देखने के लिए खोलें', 'Show chapter preview');
   String get catechismCollapseHint => _t('अध्याय की झलक बंद करें', 'Hide chapter preview');
   String get globalSearchTitle => _t('संपूर्ण खोज', 'Global Search');
-  String get globalSearchHint => _t('खोजें या बोलें: "भजन 23", "गीत 12", "कृपा"…', 'Ask or search: "Psalm 23", "Geet 12", "grace"…');
+  String get globalSearchHint => _t('खोजें: "भजन 23", "गीत 12"…', 'Search "Psalm 23", "Geet 12"…');
   String get favoritesTitle => _t('सहेजे गए पसंदीदा', 'Saved Favorites');
   String get filterAll => _t('सभी', 'All');
   String get noSavedYet => _t('अभी कोई पसंदीदा नहीं है', 'No saved items yet');
