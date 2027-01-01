@@ -121,7 +121,7 @@ const List<LearningPathNode> kLearningPathNodes = <LearningPathNode>[
     reference: 'SV-1',
     languageCode: 'hi',
     category: 'song',
-    text: 'हळलेलूयाह धन स्तुति जय',
+    text: 'हल्लेलूयाह धन स्तुति जय',
   ),
   LearningPathNode(
     id: 'sv_morning_praise',

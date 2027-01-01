@@ -52,7 +52,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
   HybridCorpusDoc? _lockedDoc;
   List<HybridMatch> _sanctuaryMatches = const <HybridMatch>[];
   final List<String> _demoHymnLines = const <String>[
-    'हळलेलूयाह धन स्तुति जय',
+    'हल्लेलूयाह धन स्तुति जय',
     'ईश्वर पिता को जो सदैव',
     'राज्य सर्वथा से करता',
     'तू है हमारा जीवन नाथ',

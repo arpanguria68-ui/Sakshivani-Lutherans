@@ -23,9 +23,9 @@ void main() {
       HybridCorpusDoc(
         id: 'SV-1',
         source: 'sakshivani_hi',
-        title: 'हळलेलूयाह धन स्तुति जय',
+        title: 'हल्लेलूयाह धन स्तुति जय',
         lines: const <String>[
-          'हळलेलूयाह धन स्तुति जय',
+          'हल्लेलूयाह धन स्तुति जय',
           'ईश्वर पिता को जो सदैव',
           'राज्य सर्वथा से करता',
         ],
@@ -67,7 +67,7 @@ void main() {
   group('MonotonicLineTracker', () {
     test('advances forward and holds cursor on cough/noise', () {
       final MonotonicLineTracker tracker = MonotonicLineTracker(const <String>[
-        'हळलेलूयाह धन स्तुति जय',
+        'हल्लेलूयाह धन स्तुति जय',
         'ईश्वर पिता को जो सदैव',
         'राज्य सर्वथा से करता',
         'तू है हमारा जीवन नाथ',
