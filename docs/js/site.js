@@ -40,6 +40,11 @@
         if (!res.ok) throw new Error(String(res.status));
         const md = await res.text();
         root.innerHTML = window.marked.parse(md);
+        // The documents link to each other by file name. Open the matching page instead.
+        root.querySelectorAll("a[href]").forEach((link) => {
+          const doc = /^(PRIVACY|TERMS)(_HI)?\.md$/.exec(link.getAttribute("href"));
+          if (doc) link.href = `../${doc[1].toLowerCase()}/?lang=${doc[2] ? "hi" : "en"}`;
+        });
       } catch (err) {
         root.innerHTML = `<p>Could not load document. <a href="${path}">Open source file</a>.</p>`;
       }
