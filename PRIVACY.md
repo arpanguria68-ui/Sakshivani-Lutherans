@@ -112,7 +112,7 @@ International transfers (e.g. to Google infrastructure) may occur; providers typ
 - Right to correct inaccurate information
 - Right to opt out of “sale” / “sharing” — **we do not sell** your personal information; ad identifiers may be processed by Google under AdMob
 - Non-discrimination for exercising privacy rights
-- **COPPA:** children may use the App. See section 6 for the limits we apply to everyone under 18
+- **COPPA:** the App is meant for people aged 13 and over. See section 6 for the limits we apply to everyone under 18, including any younger child who uses the App
 
 To exercise rights: use in-app delete/reset or contact us via the Play Store listing / repository.
 
@@ -138,7 +138,7 @@ We aim to address grievances within a reasonable time (generally within **30 day
 
 ## 6. Children’s privacy
 
-The App is for all ages, including children. When it first opens, it asks for a date of birth. We do not save the date, only whether the user is under 18, and that stays on the device.
+The App is meant for people aged 13 and over. When it first opens, it asks for a date of birth. We do not save the date, only whether the user is under 18, and that stays on the device. The App does not block younger children; a younger child who uses it gets the same limits as everyone under 18.
 
 For anyone under 18, and until the question is answered:
 - no account is created and sign-in is not offered, so prayers, reflections, progress, name and photo stay on the device;

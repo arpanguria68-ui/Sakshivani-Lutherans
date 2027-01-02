@@ -22,7 +22,7 @@ Sakshi Vani is an offline-first Lutheran hymns, Bible, catechism, prayer, and fa
 
 - You must be able to form a binding contract under the laws of your country.
 - If you are under the age of digital consent in your region (see §10), you may use the App only with a parent or guardian’s permission.
-- The App is for all ages, including children. It asks for a date of birth when it first opens and limits features, ads and data for anyone under 18, as the Privacy Policy explains. Please answer truthfully.
+- The App is meant for people aged 13 and over. It asks for a date of birth when it first opens and limits features, ads and data for anyone under 18, as the Privacy Policy explains. Please answer truthfully.
 
 ---
 
@@ -113,7 +113,7 @@ We do **not** sell your personal information.
 
 - These Terms are governed by the laws of the State applicable to the maintainer’s principal place of business, without conflict-of-law principles, except where mandatory consumer protections apply.
 - **California (CCPA/CPRA):** We do not “sell” or “share” personal information for cross-context behavioral advertising as those terms are commonly defined for our first-party App data. AdMob may process identifiers under Google’s policies; see Privacy Policy § USA.
-- **COPPA:** Children may use the App without an account. We do not knowingly collect personal information from children under 13 beyond what child-directed ads and downloads technically need, as the Privacy Policy explains.
+- **COPPA:** The App is meant for people aged 13 and over. We do not knowingly collect personal information from children under 13 beyond what child-directed ads and downloads technically need, as the Privacy Policy explains.
 - Disputes: binding arbitration or small-claims court may be available where required by law; nothing here waives non-waivable consumer rights.
 
 ### 10.2 European Economic Area (EEA), UK & Switzerland
