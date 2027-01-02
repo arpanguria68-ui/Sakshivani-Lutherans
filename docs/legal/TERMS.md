@@ -1,6 +1,6 @@
 # Sakshi Vani — Terms & Conditions
 
-**Last updated:** July 2026  
+**Last updated:** January 2027  
 **Languages:** English (this document) · [हिंदी](TERMS_HI.md)  
 **Regions covered:** United States · European Economic Area (EEA) / UK · India
 
@@ -22,7 +22,7 @@ Sakshi Vani is an offline-first Lutheran hymns, Bible, catechism, prayer, and fa
 
 - You must be able to form a binding contract under the laws of your country.
 - If you are under the age of digital consent in your region (see §10), you may use the App only with a parent or guardian’s permission.
-- The App is intended for a **general audience**, not primarily directed at children.
+- The App is for all ages, including children. It asks for a date of birth when it first opens and limits features, ads and data for anyone under 18, as the Privacy Policy explains. Please answer truthfully.
 
 ---
 
@@ -41,14 +41,14 @@ You may **not**:
 
 ## 4. Accounts and optional sign-in
 
-You may use many features without an account. Optional sign-in (email/password, Google, phone OTP, or email OTP) enables cloud sync of selected data.
+You may use many features without an account. Optional sign-in (email/password or Google, for people aged 18 and over) enables cloud sync of selected data.
 
 You are responsible for:
 - keeping login credentials confidential;
 - activity under your account;
-- providing accurate contact details when using OTP or email features.
+- providing accurate contact details when creating an account.
 
-We may suspend or terminate accounts that abuse the service (e.g. OTP spam, fraud, or Terms violations).
+We may suspend or terminate accounts that abuse the service (e.g. fraud or Terms violations).
 
 ---
 
@@ -86,8 +86,7 @@ The App may use third-party services, including but not limited to:
 | Firebase Crashlytics | Crash reports |
 | Google AdMob | Ads |
 | Google Play Billing | In-app purchases |
-| Cloudflare Worker | Email OTP delivery |
-| Open-Meteo | Weather (when location/city is used) |
+| MET Norway | Weather (when location/city is used) |
 | Google / device TTS | Read-aloud |
 
 Their terms and privacy policies also apply to data they process.
@@ -100,7 +99,7 @@ We collect and process data as described in the [Privacy Policy](PRIVACY.md). In
 
 **On device (local):** reading progress, prayers, favorites, reflections, preferences, optional city for weather.
 
-**If you sign in:** account identifiers and synced content you choose to sync.
+**If you sign in (18 and over):** account identifiers, your profile name, and synced content you choose to sync.
 
 **Automatic (when Firebase/Ads enabled):** analytics events, crash logs, and ad-related device identifiers as required by those SDKs.
 
@@ -114,7 +113,7 @@ We do **not** sell your personal information.
 
 - These Terms are governed by the laws of the State applicable to the maintainer’s principal place of business, without conflict-of-law principles, except where mandatory consumer protections apply.
 - **California (CCPA/CPRA):** We do not “sell” or “share” personal information for cross-context behavioral advertising as those terms are commonly defined for our first-party App data. AdMob may process identifiers under Google’s policies; see Privacy Policy § USA.
-- **COPPA:** The App is not directed to children under 13. We do not knowingly collect personal information from children under 13 without verifiable parental consent.
+- **COPPA:** Children may use the App without an account. We do not knowingly collect personal information from children under 13 beyond what child-directed ads and downloads technically need, as the Privacy Policy explains.
 - Disputes: binding arbitration or small-claims court may be available where required by law; nothing here waives non-waivable consumer rights.
 
 ### 10.2 European Economic Area (EEA), UK & Switzerland

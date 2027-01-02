@@ -1,6 +1,6 @@
 # Sakshi Vani Privacy Policy
 
-**Last updated:** July 2026  
+**Last updated:** January 2027  
 **Languages:** English (this document) · [हिंदी](PRIVACY_HI.md)  
 **Also see:** [Terms & Conditions](TERMS.md)
 
@@ -15,38 +15,52 @@ Sakshi Vani (“the app”, “we”) is an offline-first Lutheran hymns and Bib
 - App preferences (theme, TTS engine, reminders, reader settings)
 - Optional manual city for weather
 - Downloaded Bible archive (stored in app documents after first download)
+- Downloaded voice model files, if you turn on voice features
+- Names you type on share cards, and time spent in the app
+- Your age group (under 18, or 18 and over). We ask for a date of birth when the App first opens, use it once to work this out, and do not save it
+- Your profile name and picture. A photo you choose never leaves your device
 
 This data stays on your device unless you sign in and enable cloud sync.
 
 ### 1.2 When you sign in (optional)
-If you create an account (email/password, Google, phone OTP, or email OTP), we store under your user ID in **Firebase**:
-- Account identifiers (e.g. UID, email or phone as provided by the auth provider)
+If you create an account (email/password or Google, for people aged 18 and over), we store under your user ID in **Firebase**:
+- Account identifiers (e.g. UID, email, and the name on your Google account)
 - Favorites, reflections, and prayer logs you choose to sync
+- Your profile name and the mascot picture you pick, if you set them
+- Signed-in learning progress includes Sparks, activity dates and counts, completed lessons, reward identifiers, and companion settings. Firebase stores these under your account so they can be restored on another device.
 
 We use **Firebase Authentication** to manage your account. We do **not** sell your personal data.
 
 ### 1.3 Analytics and crash reports
-When Firebase is enabled, we collect:
-- Anonymized / pseudonymous usage events (e.g. song opened, quiz completed, daily verse viewed) via **Firebase Analytics**
+For people aged 18 and over, we collect:
+- Usage analytics are off by default. Turn **Share usage analytics** on or off in Settings. When on, Firebase Analytics records feature interactions, including reading activity, quiz results, and prayer or reflection activity. Journal text and microphone recordings are excluded from these events.
 - Crash and diagnostic reports via **Firebase Crashlytics**
 
 Purpose: improve stability and understand feature usage.
 
 ### 1.4 Ads
-The free tier may show **Google AdMob** ads. AdMob may collect device advertising identifiers and similar data per [Google’s privacy policy](https://policies.google.com/privacy). You can remove ads via the in-app purchase.
+The free tier may show **Google AdMob** ads. AdMob may collect device advertising identifiers and similar data per [Google’s privacy policy](https://policies.google.com/privacy). You can remove ads via the in-app purchase. People under 18 see only child-directed, non-personalized ads (see section 6).
 
 In the EEA/UK, consent for personalized ads (where required) is requested through Google’s **UMP** consent form.
 
 ### 1.5 Location
-Weather uses **coarse location** only when you allow it, via **Open-Meteo** (coordinates sent to fetch forecast). You can enter a manual city instead. We do not continuously track your location in the background for marketing.
+Weather is available to people aged 18 and over. It uses **coarse location** only when you allow it, via **MET Norway** (the Norwegian Meteorological Institute). The App sends your location rounded to about 1 km, and MET Norway logs it with your IP address. Your phone’s location service (usually Google) turns coordinates into a place name and looks up a city you type. You can enter a manual city instead. We do not continuously track your location in the background for marketing.
 
-### 1.6 Email OTP
-If you use email code sign-in, a short-lived OTP is sent via our **Cloudflare Worker**. Codes expire (typically within 10 minutes). Rate limits apply to reduce abuse. OTPs are not kept as long-term profile data.
+### 1.6 Your profile
+A name and picture are optional. They stay on your device. If you sign in, the name and your choice of mascot picture are also saved with your account so they appear on your other devices. Photos are never uploaded.
 
-### 1.7 Data we do **not** collect intentionally
+### 1.7 Microphone and voice features
+Voice search and read-along are optional. The App asks for **microphone** permission when you first use them and listens only while a voice feature is active.
+- Speech is turned into text **on your device**. We do not send audio or the recognized text to our servers or to any speech service.
+- Voice search saves a temporary recording on your device and deletes it after processing. Read-along processes live audio without saving a recording.
+- The first time, the App downloads about 68 MB of voice model files from **Hugging Face**. Like any download, this shares your IP address with Hugging Face. Your voice is not included.
+
+You can remove the voice files in Settings and withdraw microphone permission in Android settings. The rest of the App works without them.
+
+### 1.8 Data we do **not** collect intentionally
 - Payment card numbers (handled by Google Play)
 - Precise continuous GPS trails for advertising
-- Contacts, SMS content, or microphone audio for our own servers (TTS runs on-device / system engines)
+- Contacts, SMS content, or microphone audio for our own servers (speech recognition runs on your device; read-aloud uses your phone’s text-to-speech engine)
 
 ---
 
@@ -55,8 +69,9 @@ If you use email code sign-in, a short-lived OTP is sent via our **Cloudflare Wo
 | Purpose | Examples | Legal basis (EEA/UK) |
 |--------|----------|----------------------|
 | Provide the App | Local storage, Bible download, reminders | Contract / legitimate interests |
+| Age group | Choosing child-safe ads and features | Legal obligation / legitimate interests |
 | Optional account & sync | Firebase Auth + Firestore | Contract / consent |
-| Security & abuse prevention | OTP rate limits, auth | Legitimate interests / legal obligation |
+| Security & abuse prevention | Sign-in checks | Legitimate interests / legal obligation |
 | Analytics & crash fixing | Analytics, Crashlytics | Legitimate interests / consent where required |
 | Ads | AdMob | Consent (EEA) / legitimate interests where allowed |
 | Weather | Location or city | Consent (permission) / legitimate interests |
@@ -65,7 +80,7 @@ If you use email code sign-in, a short-lived OTP is sent via our **Cloudflare Wo
 
 ## 3. Sharing
 
-We share data only with processors needed to run the App (Google Firebase/AdMob/Play, Cloudflare for OTP, Open-Meteo for weather) under their terms. We do not sell personal information. We may disclose data if required by law or to protect users’ safety and our rights.
+We share data only with processors needed to run the App (Google Firebase/AdMob/Play, MET Norway for weather) and with the hosts of files you download (GitHub for the Bible, Hugging Face for voice models), which receive your IP address, under their terms. We do not sell personal information. We may disclose data if required by law or to protect users’ safety and our rights.
 
 International transfers (e.g. to Google infrastructure) may occur; providers typically use Standard Contractual Clauses or equivalent safeguards where required.
 
@@ -73,11 +88,11 @@ International transfers (e.g. to Google infrastructure) may occur; providers typ
 
 ## 4. Retention and deletion
 
-- **Local data:** remains until you clear app data, uninstall, or use **Reset app**.
+- **Local data:** remains until you sign out, clear app data, uninstall, or use **Reset app**. Signing out removes prayers, reflections, favorites, reading plans, history, and your profile name and picture from the device. Learning progress that has not uploaded yet stays on the device until you sign in to the same account again.
 - **Cloud sync data:** retained while your account exists.
 - **Delete account** (in Settings): removes your Firebase Auth user and associated cloud data we control.
+- After uninstalling, [request deletion through app support](https://arpanguria68-ui.github.io/Sakshivani-Lutherans/delete-account/).
 - **Analytics/crash:** retained per Firebase defaults / our project settings.
-- **Email OTPs:** short-lived; not stored as long-term PII.
 
 ---
 
@@ -97,7 +112,7 @@ International transfers (e.g. to Google infrastructure) may occur; providers typ
 - Right to correct inaccurate information
 - Right to opt out of “sale” / “sharing” — **we do not sell** your personal information; ad identifiers may be processed by Google under AdMob
 - Non-discrimination for exercising privacy rights
-- **COPPA:** not directed to children under 13; we do not knowingly collect under-13 data without parental consent
+- **COPPA:** children may use the App. See section 6 for the limits we apply to everyone under 18
 
 To exercise rights: use in-app delete/reset or contact us via the Play Store listing / repository.
 
@@ -123,7 +138,17 @@ We aim to address grievances within a reasonable time (generally within **30 day
 
 ## 6. Children’s privacy
 
-The App is for a **general audience**. We do not knowingly collect personal information from children under 13 (US) / under the applicable digital age of consent in the EEA (often 13–16) / under 18 in India where parental consent is required for certain processing — without appropriate consent. If you believe a child provided data improperly, contact us to delete it.
+The App is for all ages, including children. When it first opens, it asks for a date of birth. We do not save the date, only whether the user is under 18, and that stays on the device.
+
+For anyone under 18, and until the question is answered:
+- no account is created and sign-in is not offered, so prayers, reflections, progress, name and photo stay on the device;
+- usage analytics and crash reports are off;
+- weather, location, and in-app email to support are off;
+- ads are marked as child-directed, are not personalized, are limited to general-audience content, and do not use the advertising ID. Full-screen ads are not shown.
+
+To show these ads, Google AdMob still receives technical information such as an IP address, as described in [Google’s privacy policy](https://policies.google.com/privacy). Files the App downloads share an IP address with the hosts named in section 3. Voice features work as described in section 1.7: speech is processed on the device.
+
+Parents and guardians can remove everything stored on the device with **Reset app** in Settings or by uninstalling. If you believe a child gave us information, for example by entering a wrong date of birth, contact us and we will delete it.
 
 ---
 
@@ -139,12 +164,12 @@ Declare in Play Console approximately as follows (verify against current SDK ver
 
 | Data type | Collected? | Shared? | Purpose |
 |-----------|------------|---------|---------|
-| Email / phone | Yes (if user signs in) | With auth provider | Account |
+| Email, name | Yes (if an adult signs in or sets a name) | With auth provider | Account |
 | User IDs | Yes (Firebase UID) | Google Firebase | Account / sync |
-| App interactions | Yes (Analytics) | Google | Analytics |
-| Crash logs | Yes | Google | App functionality |
-| Device / advertising IDs | Yes (if ads shown) | Google AdMob | Advertising |
-| Approximate location | Optional | Open-Meteo | App functionality (weather) |
+| App interactions | Only if an adult turns Analytics on | Google | Analytics |
+| Crash logs | Yes (adults only) | Google | App functionality |
+| Device / advertising IDs | Yes (if ads shown; no advertising ID for under-18s) | Google AdMob | Advertising |
+| Approximate location | Optional (adults only) | MET Norway | App functionality (weather) |
 | In-app purchase history | Via Play | Google Play | App functionality |
 
 **Data encrypted in transit:** yes (HTTPS).  
@@ -154,7 +179,7 @@ Declare in Play Console approximately as follows (verify against current SDK ver
 
 ## 9. Contact
 
-For privacy questions, open an issue on the project repository or use the contact email on the Google Play Store listing.
+Email [arpanguria2@gmail.com](mailto:arpanguria2@gmail.com) for feedback, privacy questions, or deletion requests. Support receives your email address, app version when supplied, and the message you choose to send. Avoid including journal entries or sign-in codes.
 
 ---
 
